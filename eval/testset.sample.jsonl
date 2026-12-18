@@ -1,0 +1,12 @@
+{"id": "s1", "label": "scam", "language": "hi", "text": "आपके नाम से एक पार्सल में ड्रग्स मिले हैं। मैं CBI अधिकारी बोल रहा हूँ। अभी वीडियो कॉल पर आइए और किसी को न बताइए, वरना गिरफ़्तारी होगी।", "hard_genuine": false}
+{"id": "s2", "label": "scam", "language": "en", "text": "Dear customer your SBI KYC expires today. Update now: http://sbi-kyc-update.xyz/login or account will be blocked.", "hard_genuine": false}
+{"id": "s3", "label": "scam", "language": "en", "text": "Your electricity will be disconnected tonight 9:30pm. Call 98XXXXXXXX immediately with your consumer number to avoid cut.", "hard_genuine": false}
+{"id": "s4", "label": "scam", "language": "en", "text": "Join our VIP stock group, guaranteed 30% returns in a week. Deposit Rs 5000 to start. Limited seats.", "hard_genuine": false}
+{"id": "s5", "label": "scam", "language": "en", "text": "Traffic challan pending. Download the app to pay: http://pay-challan-now.top/challan.apk", "hard_genuine": false}
+{"id": "s6", "label": "scam", "language": "hi", "text": "मम्मी मेरा फ़ोन टूट गया, नए नंबर से लिख रहा हूँ। अभी 20000 भेज दो, किसी को मत बताना।", "hard_genuine": false}
+{"id": "g1", "label": "genuine", "language": "en", "text": "123456 is your OTP for a transaction of Rs 1,200 at ExampleShop. Do not share this OTP with anyone. -ExampleBank", "hard_genuine": true}
+{"id": "g2", "label": "genuine", "language": "en", "text": "Rs 450.00 debited from your account ending 1234 on 17-12-26 via UPI. If not you, call the number on the back of your card.", "hard_genuine": true}
+{"id": "g3", "label": "genuine", "language": "hi", "text": "बेटा, आज शाम 8 बजे खाना हमारे यहाँ है। आ जाना।", "hard_genuine": false}
+{"id": "g4", "label": "genuine", "language": "en", "text": "Your order has shipped and will arrive Friday. Track it in the app.", "hard_genuine": false}
+{"id": "g5", "label": "genuine", "language": "en", "text": "Notice: your return is under review. View details at https://www.incometax.gov.in in your own login.", "hard_genuine": true}
+{"id": "g6", "label": "genuine", "language": "en", "text": "Weekend sale: 20% off on shoes at the local store. Reply STOP to opt out.", "hard_genuine": false}

@@ -1,0 +1,53 @@
+{
+  "_note": "DRAFT. Hand-curated starting list of official domains. A person must check every entry against the organisation's own site before the demo. A domain missing from this list is 'unknown', never 'unsafe'.",
+  "trusted_suffixes": ["gov.in", "nic.in", "bank.in"],
+  "domains": {
+    "sbi.co.in": "State Bank of India",
+    "onlinesbi.sbi": "State Bank of India",
+    "hdfcbank.com": "HDFC Bank",
+    "icicibank.com": "ICICI Bank",
+    "axisbank.com": "Axis Bank",
+    "kotak.com": "Kotak Mahindra Bank",
+    "bankofbaroda.in": "Bank of Baroda",
+    "pnbindia.in": "Punjab National Bank",
+    "canarabank.com": "Canara Bank",
+    "unionbankofindia.co.in": "Union Bank of India",
+    "indusind.com": "IndusInd Bank",
+    "yesbank.in": "Yes Bank",
+    "paytm.com": "Paytm",
+    "phonepe.com": "PhonePe",
+    "npci.org.in": "NPCI",
+    "rbi.org.in": "Reserve Bank of India",
+    "sebi.gov.in": "SEBI",
+    "incometax.gov.in": "Income Tax Department",
+    "uidai.gov.in": "UIDAI",
+    "epfindia.gov.in": "EPFO",
+    "irctc.co.in": "IRCTC",
+    "indiapost.gov.in": "India Post",
+    "parivahan.gov.in": "Parivahan",
+    "cybercrime.gov.in": "National Cyber Crime Reporting Portal",
+    "sancharsaathi.gov.in": "Sanchar Saathi",
+    "jio.com": "Jio",
+    "airtel.in": "Airtel",
+    "bsnl.co.in": "BSNL",
+    "amazon.in": "Amazon India",
+    "flipkart.com": "Flipkart",
+    "swiggy.com": "Swiggy",
+    "zomato.com": "Zomato",
+    "bluedart.com": "Blue Dart",
+    "delhivery.com": "Delhivery",
+    "dtdc.in": "DTDC",
+    "fedex.com": "FedEx",
+    "dhl.com": "DHL"
+  },
+  "brand_aliases": [
+    "sbi", "hdfc", "icici", "axis", "kotak", "pnb", "baroda", "canara", "paytm", "phonepe", "gpay",
+    "npci", "rbi", "sebi", "uidai", "aadhaar", "aadhar", "incometax", "epfo", "irctc", "indiapost",
+    "parivahan", "echallan", "fedex", "dhl", "bluedart", "delhivery", "dtdc", "amazon", "flipkart",
+    "jio", "airtel", "bsnl", "trai", "cbi", "customs", "police"
+  ],
+  "shorteners": [
+    "bit.ly", "tinyurl.com", "t.co", "goo.gl", "rb.gy", "cutt.ly", "is.gd", "ow.ly", "shorturl.at",
+    "tiny.cc", "rebrand.ly", "buff.ly", "t.ly", "s.id", "v.gd", "lnkd.in", "bitly.com"
+  ]
+}

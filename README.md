@@ -1,0 +1,36 @@
+# Asli Ya Nakli (scam check for parents)
+
+A parent pastes a suspicious message. They get a verdict (Likely scam / Looks risky, verify first / Cannot tell / No red flags found), one safe action, and a spoken version in Hindi or English. It never says "safe" or "genuine".
+
+**Status: Day 1.** Text check works end to end in code. Screenshots, voice notes, family alerts, fact-check, AI-image check and community notes are later days (see the blueprint).
+
+## How it decides
+1. Code extracts links, phones, UPI IDs; checks links (allow-list, lookalike, shortener, .apk, optional Google Safe Browsing).
+2. One Bedrock call (Claude Haiku 4.5; Sonnet 4.6 if the answer is invalid) returns tactics with exact quotes.
+3. Code drops any quote not found verbatim in the message, then assigns the tier. Red needs a hard signal. The model cannot set red alone.
+4. Actions are hand-written. The model writes only a short reason, which is checked for banned words ("safe", "fake", ...).
+5. Amazon Polly reads it aloud. The message text is never stored or logged.
+
+## Run tests (no AWS needed)
+    python3 -m pytest tests -q
+    python3 dev/mock_server.py     # DEV ONLY fake model, http://127.0.0.1:8765
+
+## Deploy
+    sam build && sam deploy --guided --region ap-south-1
+Copy `ApiUrl` into `frontend/config.js`, then host `frontend/` (S3 static site or Amplify). It is plain HTML/JS, no build step.
+
+## Day-zero checks (not verified here)
+- Bedrock model access for both model IDs in `backend/app/config.py` (global inference profiles from ap-south-1).
+- Polly Hindi voice "Kajal" in Mumbai; else set `PollyRegion`.
+- New Function URLs sometimes return 403 until both `lambda:InvokeFunctionUrl` and `lambda:InvokeFunction` permissions exist.
+- Tighten CORS in `template.yaml` to your site URL.
+
+## Needs a human
+- `backend/data/allowlist.json` is a DRAFT. Verify every domain.
+- `backend/app/actions.py` helplines and Hindi wording: check against official sources and listen once.
+- Evaluation: `python3 eval/run_eval.py eval/testset.sample.jsonl --api <ApiUrl>`. The sample has 12 invented items only; write the real 120-item set yourself (60/60, 60 held out, frozen before tuning). Report the red false-positive rate first.
+
+## Hackathon rules
+- Run `git init` and commit yourself during the event dates; history should show work done in the event.
+- Never commit keys. Use no real people's messages or data in samples or the video.
+- List AI tools in the writeup: this code was written with Claude (Anthropic) as a coding assistant.

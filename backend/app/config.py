@@ -1,0 +1,23 @@
+"""Settings read from environment variables, with safe defaults."""
+import os
+
+# Claude models reached from Mumbai through a global inference profile.
+# Confirm the exact IDs in the Bedrock console (see README, "Day-zero checks").
+MODEL_ID = os.environ.get("MODEL_ID", "global.anthropic.claude-haiku-4-5-20251001-v1:0")
+ESCALATION_MODEL_ID = os.environ.get("ESCALATION_MODEL_ID", "global.anthropic.claude-sonnet-4-6")
+
+BEDROCK_REGION = os.environ.get("BEDROCK_REGION") or os.environ.get("AWS_REGION", "ap-south-1")
+# Polly's Hindi voices may not be offered in every region. Point this at another
+# region if Mumbai does not have the voice (README, check 4).
+POLLY_REGION = os.environ.get("POLLY_REGION") or BEDROCK_REGION
+POLLY_VOICE = os.environ.get("POLLY_VOICE", "Kajal")
+POLLY_ENGINE = os.environ.get("POLLY_ENGINE", "neural")
+
+# Google Safe Browsing key; empty means the check is skipped (never treated as "safe").
+SAFE_BROWSING_KEY = os.environ.get("SAFE_BROWSING_KEY", "")
+
+MAX_INPUT_CHARS = 4000
+MIN_INPUT_CHARS = 3
+ENABLE_LINK_EXPANSION = os.environ.get("ENABLE_LINK_EXPANSION", "true").lower() == "true"
+LINK_TIMEOUT_SECONDS = 3
+LINK_MAX_HOPS = 3

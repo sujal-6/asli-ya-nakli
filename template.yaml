@@ -1,0 +1,70 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Asli Ya Nakli - scam check for parents (Day 1 backend)
+
+Parameters:
+  ModelId:
+    Type: String
+    Default: global.anthropic.claude-haiku-4-5-20251001-v1:0
+  EscalationModelId:
+    Type: String
+    Default: global.anthropic.claude-sonnet-4-6
+  SafeBrowsingKey:
+    Type: String
+    Default: ''
+    NoEcho: true
+  PollyRegion:
+    Type: String
+    Default: ''
+    Description: Leave empty to use the stack region. Set if Polly has no Hindi voice there.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 60
+    MemorySize: 512
+
+Resources:
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: app.handler.lambda_handler
+      CodeUri: backend/
+      Environment:
+        Variables:
+          MODEL_ID: !Ref ModelId
+          ESCALATION_MODEL_ID: !Ref EscalationModelId
+          SAFE_BROWSING_KEY: !Ref SafeBrowsingKey
+          POLLY_REGION: !Ref PollyRegion
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors:
+          AllowOrigins: ['*']   # tighten to the site URL before the demo
+          AllowMethods: [GET, POST]
+          AllowHeaders: [content-type]
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource: '*'
+            - Effect: Allow
+              Action: [polly:SynthesizeSpeech]
+              Resource: '*'
+
+  UploadsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-uploads
+            Status: Enabled
+            ExpirationInDays: 1
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+Outputs:
+  ApiUrl:
+    Value: !GetAtt ApiFunctionUrl.FunctionUrl
