@@ -9,3 +9,5 @@ samconfig.toml
 # Virtual environments
 venv/
 .venv/
+
+docs/
