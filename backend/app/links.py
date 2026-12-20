@@ -43,6 +43,17 @@ def registrable(host: str) -> str:
     return ".".join(labels[-2:])
 
 
+MAX_LINKS = 5  # each shortened link can cost several seconds to expand; cap the work per message
+
+
+def _split(url: str):
+    """urlsplit that never raises (e.g. 'http://[::1' is a ValueError)."""
+    try:
+        return urlsplit(url)
+    except ValueError:
+        return urlsplit("")
+
+
 def _is_ip(host: str) -> bool:
     try:
         ipaddress.ip_address(host)
@@ -98,7 +109,7 @@ def check_url(url: str) -> dict:
     d = data()
     host = host_of(url)
     reg = registrable(host)
-    path = (urlsplit(url).path or "").lower()
+    path = (_split(url).path or "").lower()
     result = {
         "url": url,
         "host": host,
@@ -153,7 +164,7 @@ def expand(url: str):
     opener = urllib.request.build_opener(_NoRedirect)
     current = url
     for _ in range(config.LINK_MAX_HOPS):
-        if urlsplit(current).scheme not in ("http", "https") or not _public_host(host_of(current)):
+        if _split(current).scheme not in ("http", "https") or not _public_host(host_of(current)):
             return None
         req = urllib.request.Request(current, method="HEAD", headers={"User-Agent": "AsliYaNakli/0.1"})
         try:
@@ -199,7 +210,7 @@ def safe_browsing_lookup(urls: list, key: str):
 
 def check_links(urls: list, safe_browsing_key: str = "") -> list:
     results = []
-    for url in urls:
+    for url in urls[:MAX_LINKS]:
         r = check_url(url)
         if r["status"] == "shortener":
             final = expand(url)

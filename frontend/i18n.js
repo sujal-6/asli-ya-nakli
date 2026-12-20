@@ -17,6 +17,15 @@ export const T = {
     notesTitle: "Notes from families", noteDemo: "Demo data", notePending: "Waiting for ratings. Only your family sees this.", noteHelpful: "Helpful", noteNot: "Not helpful",
     noteAdd: "Add a note", noteText: "Your note (5 to 280 characters)", noteSource: "Source link, starting with https://", noteSave: "Save note",
     needCode: "Enter a family code above to add or rate notes.", noNotes: "No notes yet for this one.", noteSaved: "Saved. Only your family sees it until others rate it.", noteFail: "Could not save. Check the note and the link.",
+    paste: "Paste", examples: "Try an example", exScam: "Scam-looking message", exFamily: "Family message",
+    exScamText: "Dear customer, your bank KYC expires today. Update now at http://sbi-kyc-update.xyz/login or your account will be blocked. Share your OTP to confirm.",
+    exFamilyText: "Beta, dinner at 8 tonight at our place. Bring the kids. Love, Mummy",
+    emptyText: "Please paste or type a message first.", emptyShot: "Please choose a screenshot first.",
+    errOffline: "You seem to be offline. Check your internet and try again.",
+    errServer: "Something went wrong on our side. Please try again, or show the message to a family member.",
+    errFile: "We could not open that file. Please try a different one.", retry: "Try again",
+    todo: "What to do", chars: "characters", privacy: "We do not save your message.", tools: "Tools", shotPreview: "Chosen screenshot",
+    sayLabel: "Result", moreInfo: "How we decided",
     labels: { made_with_ai: "Made with AI", generated_picture: "AI-generated picture", ai_not_correct: "Not correct", context: "Extra context" }, ratedBy: "ratings", sourceWord: "Source",
   },
   hi: {
@@ -37,8 +46,26 @@ export const T = {
     notesTitle: "परिवारों के नोट", noteDemo: "डेमो डेटा", notePending: "रेटिंग का इंतज़ार है। अभी सिर्फ़ आपका परिवार यह देखता है।", noteHelpful: "काम का", noteNot: "काम का नहीं",
     noteAdd: "नोट जोड़िए", noteText: "आपका नोट (5 से 280 अक्षर)", noteSource: "स्रोत लिंक, https:// से शुरू", noteSave: "नोट सहेजिए",
     needCode: "नोट जोड़ने या रेटिंग देने के लिए ऊपर परिवार कोड डालिए।", noNotes: "इसके लिए अभी कोई नोट नहीं है।", noteSaved: "सहेज लिया। दूसरों की रेटिंग मिलने तक सिर्फ़ आपका परिवार देखेगा।", noteFail: "सहेज नहीं पाए। नोट और लिंक देख लीजिए।",
+    paste: "चिपकाइए", examples: "उदाहरण आज़माइए", exScam: "ठगी जैसा संदेश", exFamily: "परिवार का संदेश",
+    exScamText: "प्रिय ग्राहक, आपका बैंक केवाईसी आज समाप्त हो रहा है। अभी http://sbi-kyc-update.xyz/login पर अपडेट करें वरना खाता बंद हो जाएगा। पुष्टि के लिए अपना OTP बताएँ।",
+    exFamilyText: "बेटा, आज रात 8 बजे हमारे यहाँ खाना है। बच्चों को लेकर आना। मम्मी",
+    emptyText: "पहले कोई संदेश चिपकाइए या लिखिए।", emptyShot: "पहले स्क्रीनशॉट चुनिए।",
+    errOffline: "लगता है इंटरनेट बंद है। इंटरनेट जाँचकर फिर कोशिश कीजिए।",
+    errServer: "हमारी तरफ़ से कुछ गड़बड़ हो गई। फिर कोशिश कीजिए, या संदेश परिवार को दिखाइए।",
+    errFile: "वह फ़ाइल खुल नहीं पाई। कृपया दूसरी चुनिए।", retry: "फिर कोशिश कीजिए",
+    todo: "क्या करें", chars: "अक्षर", privacy: "हम आपका संदेश सहेजते नहीं।", tools: "विकल्प", shotPreview: "चुना हुआ स्क्रीनशॉट",
+    sayLabel: "नतीजा", moreInfo: "हमने कैसे तय किया",
     labels: { made_with_ai: "AI से बना", generated_picture: "AI से बनी तस्वीर", ai_not_correct: "सही नहीं है", context: "अतिरिक्त जानकारी" }, ratedBy: "रेटिंग", sourceWord: "स्रोत",
 
   },
 };
 export const ICON = { red: "✖", amber: "!", grey: "?", blue: "i" };
+
+// Inline icons for the mode tabs (static constants, no user content).
+export const TAB_ICONS = {
+  text: '<path d="M4 5h16v11H9l-5 4z"/>',
+  shot: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/>',
+  voice: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  fact: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8.5 11l2 2 4-4"/>',
+  ai: '<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>',
+};

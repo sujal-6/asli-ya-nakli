@@ -1,26 +1,47 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Family code - Asli Ya Nakli</title><link rel="stylesheet" href="styles.css"></head>
-<body><header><h1>Family alert code</h1></header>
-<main>
-<p>Enter your email. You get a 6-digit code. Give the code to your parent; when they check a risky message, you get an email with the result (not the message itself).</p>
-<p class="small">Hackathon demo: emails only reach addresses verified in our AWS sandbox.</p>
-<label for="email" class="small">Your email</label><br>
-<input id="email" type="email" class="code" style="width:100%;letter-spacing:0">
-<div class="row"><button id="go" class="primary" type="button">Get code</button></div>
-<p id="out" class="action" hidden></p>
-<p><a href="index.html">Back</a></p>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family code - Asli Ya Nakli</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div class="top-inner">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M16 6l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V9z"/><path d="m12.5 15.5 2.5 2.5 4.5-5"/></svg>
+    <h1>Asli Ya Nakli</h1>
+  </div>
+  <a class="pill" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center">Back</a>
+</div></header>
+<main class="wrap">
+  <section class="hero"><p class="sub">Family alert code</p></section>
+  <section class="card input-card">
+    <p>Enter your email. You get a 6-digit code. Give the code to your parent. When they check a risky message, you get an email with the result (not the message itself).</p>
+    <p class="muted small">Hackathon demo: emails only reach addresses verified in our AWS sandbox.</p>
+    <label for="email">Your email</label>
+    <input id="email" type="email" class="text-input" autocomplete="email" inputmode="email">
+    <p id="err" class="field-error" role="alert" hidden></p>
+    <div class="row"><button id="go" class="btn primary grow" type="button"><span class="spinner" aria-hidden="true"></span><span id="goLabel">Get code</span></button></div>
+    <div id="out" class="todo" hidden aria-live="polite"><p class="todo-label">Your code</p><p id="code" class="action" style="letter-spacing:.2em"></p><p class="muted small">Valid for 7 days.</p></div>
+  </section>
 </main>
 <script type="module">
-import { API_URL } from "./config.js";
-const out = document.getElementById("out");
-document.getElementById("go").addEventListener("click", async () => {
-  out.hidden = false; out.textContent = "…";
+import { BASE } from "./api.js";
+const $ = (id) => document.getElementById(id);
+$("go").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  $("err").hidden = true; $("out").hidden = true;
+  if (!/^\S+@\S+\.\S+$/.test(email)) { $("err").textContent = "Please enter a valid email address."; $("err").hidden = false; $("email").focus(); return; }
+  const b = $("go"); b.disabled = true; b.classList.add("is-busy");
   try {
-    const r = await fetch(API_URL + "/pair", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: document.getElementById("email").value }) });
-    const j = await r.json();
-    out.textContent = j.code ? "Code: " + j.code + " (valid 7 days)" : "Could not make a code. Check the email address.";
-  } catch { out.textContent = "Could not reach the server."; }
+    const r = await fetch(BASE + "/pair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.code) { $("code").textContent = j.code; $("out").hidden = false; }
+    else { $("err").textContent = "Could not make a code. Check the email address and try again."; $("err").hidden = false; }
+  } catch { $("err").textContent = navigator.onLine === false ? "You seem to be offline." : "Could not reach the server. Please try again."; $("err").hidden = false; }
+  finally { b.disabled = false; b.classList.remove("is-busy"); }
 });
-</script></body></html>
+</script>
+</body>
+</html>

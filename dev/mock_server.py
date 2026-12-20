@@ -28,7 +28,11 @@ class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=os.path.join(ROOT, "frontend"), **k)
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        if self.path.endswith("/voice/start"):
+        if "SIMULATE_ERROR" in json.dumps(body):  # lets the page's error state be tested
+            self.send_response(500); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(b'{"error":"server_error"}'); return
+        if self.path.endswith("/pair"):
+            r = {"code": "123456"}
+        elif self.path.endswith("/voice/start"):
             r = {"job": "ayn-" + "0" * 32}
         elif self.path.endswith("/voice/result"):
             r = {"status": "done", "result": {**pipeline.analyze("share your OTP now", body.get("language", "en"), FakeLLM()), "source": "voice", "transcript": "share your OTP now"}}

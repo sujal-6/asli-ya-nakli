@@ -8,6 +8,8 @@ Blue  : no signals found. Never worded as "safe".
 import re
 import unicodedata
 
+from .entities import find_apk_names
+
 HARD_TACTICS = {
     "asks_share_otp_pin_cvv",
     "upi_collect_or_approval_request",
@@ -67,7 +69,6 @@ def assign(text: str, model_out, links: list) -> dict:
     code_hard, code_soft = _code_signals(links)
     hard += code_hard
     soft += code_soft
-    from .entities import find_apk_names
     apk_names = find_apk_names(text)
     bad_link = any(l.get("status") in ("lookalike", "unknown", "shortener") for l in (links or []))
 

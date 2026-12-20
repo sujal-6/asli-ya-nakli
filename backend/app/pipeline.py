@@ -4,6 +4,19 @@ import time
 from . import actions, config, entities, links as linkmod, tiering, wording, llm as llmmod
 
 
+def _new_meta() -> dict:
+    return {"model": None, "provider": None, "escalated": False, "input_tokens": 0, "output_tokens": 0}
+
+
+def _record(meta: dict, usage: dict, model_id: str, escalated: bool) -> None:
+    """Token counts come back as inputTokens/outputTokens (Bedrock) or prompt/completion_tokens (Groq)."""
+    meta["input_tokens"] += usage.get("inputTokens", usage.get("prompt_tokens", 0))
+    meta["output_tokens"] += usage.get("outputTokens", usage.get("completion_tokens", 0))
+    meta["provider"] = usage.get("provider")
+    meta["model"] = config.GROQ_MODEL_ID if usage.get("provider") == "groq" else model_id
+    meta["escalated"] = escalated
+
+
 def _clean(text: str) -> str:
     return (text or "").replace("\x00", "").strip()[: config.MAX_INPUT_CHARS]
 
@@ -14,21 +27,21 @@ def analyze_image(image: bytes, media_type: str, language: str, llm, safe_browsi
     the user's text, so the result carries source="screenshot"."""
     t0 = time.time()
     lang = "hi" if language == "hi" else "en"
-    meta = {"model": None, "escalated": False, "input_tokens": 0, "output_tokens": 0}
+    meta = _new_meta()
     if not image or len(image) > config.MAX_IMAGE_BYTES:
-        return _build("grey", lang, [], [], "unknown", None, [], meta, t0, speak)
+        return _build("grey", lang, [], [], "unknown", None, [], meta, t0, None)
     model_out, text = None, ""
     for model_id, esc in ((config.MODEL_ID, False), (config.ESCALATION_MODEL_ID, True)):
         try:
             out, usage = llm.analyse_image(image, media_type, model_id)
         except Exception:
             out, usage = None, {}
-        meta["input_tokens"] += usage.get("inputTokens", 0)
-        meta["output_tokens"] += usage.get("outputTokens", 0)
-        meta["model"], meta["escalated"] = model_id, esc
+        _record(meta, usage, model_id, esc)
         if llmmod.validate(out):
             model_out, text = out, _clean(out.get("message_text", ""))
             break
+        if usage.get("provider") == "groq":
+            break  # Bedrock is down; asking the bigger Bedrock model would only fail again
     if model_out is None or len(text) < config.MIN_INPUT_CHARS:
         if model_out is not None:
             model_out = {**model_out, "tactics": [], "cannot_tell_reasons": model_out.get("cannot_tell_reasons") or ["unreadable"]}
@@ -46,10 +59,10 @@ def analyze(text: str, language: str, llm, safe_browsing_key: str = "", speak=No
     t0 = time.time()
     lang = "hi" if language == "hi" else "en"
     text = _clean(text)
-    meta = {"model": None, "escalated": False, "input_tokens": 0, "output_tokens": 0}
+    meta = _new_meta()
 
     if len(text) < config.MIN_INPUT_CHARS:
-        return _build("grey", lang, [], [], "unknown", None, [], meta, t0, speak)
+        return _build("grey", lang, [], [], "unknown", None, [], meta, t0, None)  # nothing to read aloud
 
     ents = entities.extract(text)
     link_results = linkmod.check_links(ents["urls"], safe_browsing_key)
@@ -60,12 +73,11 @@ def analyze(text: str, language: str, llm, safe_browsing_key: str = "", speak=No
             out, usage = llm.analyse(text, link_results, model_id)
         except Exception:
             out, usage = None, {}
-        meta["input_tokens"] += usage.get("inputTokens", 0)
-        meta["output_tokens"] += usage.get("outputTokens", 0)
-        meta["model"] = model_id
-        meta["escalated"] = esc
+        _record(meta, usage, model_id, esc)
         if llmmod.validate(out):
             model_out = out
+            break
+        if usage.get("provider") == "groq":
             break
 
     verdict = tiering.assign(text, model_out, link_results)

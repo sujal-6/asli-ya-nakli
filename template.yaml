@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: Asli Ya Nakli - scam check for parents (Day 1 backend)
+Description: Asli Ya Nakli - scam check for parents 
 
 Parameters:
   ModelId:

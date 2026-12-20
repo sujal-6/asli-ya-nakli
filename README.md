@@ -1,44 +1,80 @@
-# Asli Ya Nakli (scam check for parents)
+# Asli Ya Nakli: a scam shield for parents
 
-A parent pastes a suspicious message. They get a verdict (Likely scam / Looks risky, verify first / Cannot tell / No red flags found), one safe action, and a spoken version in Hindi or English. It never says "safe" or "genuine".
+A parent pastes a message, sends a screenshot, records a voice note, or asks "Is this forward true?". They get one of four verdicts (**Likely scam**, **Looks risky, verify first**, **Cannot tell**, **No red flags found**), one safe action in plain Hindi or English, and a spoken version. It never says "safe" or "genuine".
 
-**Status: all six modes built.** Voice notes: record or pick audio, Amazon Transcribe (auto hi-IN / en-IN), then the normal text check on the transcript; audio and the Transcribe job are deleted once read. Unverified: real Hindi/Hinglish accuracy and whether Transcribe reads the S3 object with the function's own permissions (if the job fails, check CloudWatch and the bucket permissions).
+Built for the WeMakeDevs x AWS Winter Hacks. Written with Claude (Anthropic) as a coding assistant; see `docs/WRITEUP.md` for the disclosure.
 
-**Day 3.** Community notes are built (family notes show at once; others after 3 ratings from 2+ families at 70% helpful; source link required; demo seed notes carry a badge; run `scripts/seed_notes.py` after deploy). Known limit: a 'family' is a pairing code anyone can create, so it is easy to game. Not built yet: voice notes.
+## Features
+| Mode | What it does |
+|---|---|
+| Text | Verdict, reason, action, highlighted quotes, link checks, spoken answer (Amazon Polly) |
+| Screenshot | Bedrock vision reads the text, then the same code checks run. Labelled "read by AI" |
+| Voice note | Amazon Transcribe (auto hi-IN / en-IN), then the text check. Audio and job deleted after reading |
+| Is this forward true? | Google Fact Check Tools API. Shows named fact-checkers' own ratings and asks "same claim?" |
+| AI picture | Hint of possible signs (needs two different signs), never a verdict. Points to the Deepfakes Analysis Unit tipline |
+| Family alert | Parent enters a 6-digit code from a family member; risky results email that person (verdict only, never the message) |
+| Complaint draft | Fill-in draft for 1930 and cybercrime.gov.in |
+| Community notes | Family notes on forwards and pictures; others see a note after 3 ratings from 2+ families at 70% helpful |
 
-**Earlier:** Also built: "Is this forward true?" (Google Fact Check Tools API, needs `FactCheckKey`; shows the fact-checkers' own rating and asks if it is the same claim) and the AI-picture check (a hint of possible signs, never a verdict; hands off to the Deepfakes Analysis Unit tipline, number to be verified). Community notes and voice notes are not built yet.
+Seasonal families added: `invitation_apk`, `festive_pass_or_charity`, `appointment_booking_number`. A named `.apk` file in a message is a hard signal in code. No fog or road-closure family, because no source documents those scams.
 
-**Day 2.** Text and screenshot checks, complaint draft, and family alerts (SES + DynamoDB pairing) are built. Voice notes, fact-check, AI-image check and community notes are next.
+## How a verdict is made
+1. **Code** extracts links, phones and UPI IDs, and checks links (allow-list, lookalike domains, shorteners, punycode, `.apk`, optional Google Safe Browsing). Failed or skipped lookups mean "unknown", never "safe".
+2. **One model call** (Claude Haiku 4.5 on Bedrock; Sonnet 4.6 if the answer is invalid) returns tactics with exact quotes through a forced tool schema. The message is treated as untrusted data.
+3. **Code verifies** every quote appears in the message, then assigns the tier. Red needs a hard signal; the model cannot set red alone. A message the model marks as a warning is demoted to amber.
+4. **Wording is hand-written** (`actions.py`). The model only writes a short reason, which is checked for banned words and phone numbers.
+5. **Failure is honest**: if the model is unavailable, code-found signals still work and everything else is "Cannot tell".
 
-Family alerts: set the `AlertFrom` parameter to an SES-verified sender, and verify each family email in SES (sandbox). The alert email carries the verdict, reason and advice, never the message text. Screenshots are read by Bedrock vision; a quote check runs against the model's own reading, so a screenshot result is labelled as AI-read.
+**Fallback model:** if the Bedrock call fails and `GroqApiKey` is set, text checks fall back to Groq (`openai/gpt-oss-120b` by default). That sends the message text to Groq, outside AWS. Leave `GroqApiKey` empty to keep everything inside AWS. Images and voice never use the fallback.
 
-## How it decides
-1. Code extracts links, phones, UPI IDs; checks links (allow-list, lookalike, shortener, .apk, optional Google Safe Browsing).
-2. One Bedrock call (Claude Haiku 4.5; Sonnet 4.6 if the answer is invalid) returns tactics with exact quotes.
-3. Code drops any quote not found verbatim in the message, then assigns the tier. Red needs a hard signal. The model cannot set red alone.
-4. Actions are hand-written. The model writes only a short reason, which is checked for banned words ("safe", "fake", ...).
-5. Amazon Polly reads it aloud. The message text is never stored or logged.
+## Stack
+- **Frontend:** plain HTML/CSS/ES modules in `frontend/` (no build step), hosted on AWS Amplify.
+- **Backend:** one AWS Lambda (Python 3.12) behind a Function URL, `backend/app/`.
+- **AWS services:** Bedrock, Lambda, Polly, Transcribe, DynamoDB (pairing codes, notes), S3 (voice uploads, 1-day expiry), SES (family alerts), Amplify, CloudFormation via AWS SAM.
+- **External:** Google Fact Check Tools API, optional Google Safe Browsing, optional Groq fallback.
 
-## Run tests (no AWS needed)
+## Repo map
+    backend/app/      handler.py (routes) pipeline.py llm.py tiering.py links.py entities.py
+                      actions.py wording.py speech.py voice.py factcheck.py imagecheck.py
+                      notes.py family.py complaint.py config.py
+    backend/data/     allowlist.json (DRAFT official domains)
+    frontend/         index.html styles.css app.js i18n.js api.js config.js family.html
+    eval/             run_eval.py metrics.py testset.sample.jsonl
+    dev/              mock_server.py (DEV ONLY fake model)
+    scripts/          seed_notes.py
+    tests/            73 unit tests, no AWS needed
+    template.yaml     SAM template
+
+## Run locally (no AWS needed)
     python3 -m pytest tests -q
-    python3 dev/mock_server.py     # DEV ONLY fake model, http://127.0.0.1:8765
+    python3 dev/mock_server.py        # http://127.0.0.1:8765 serves the page and a FAKE keyword model
+The page uses the same origin when opened from localhost, so it talks to the mock. To point a local page at the deployed API, open it with `?api=https://<function-url>`.
+The mock model is for UI work only. Never use it for the demo or for evaluation numbers.
 
 ## Deploy
-    sam build && sam deploy --guided --region ap-south-1
-Copy `ApiUrl` into `frontend/config.js`, then host `frontend/` (S3 static site or Amplify). It is plain HTML/JS, no build step.
+Needs the AWS CLI, SAM CLI, Python 3.12, `aws configure` done, Bedrock model access, and SES identities verified (sandbox).
 
-## Day-zero checks (not verified here)
-- Bedrock model access for both model IDs in `backend/app/config.py` (global inference profiles from ap-south-1).
-- Polly Hindi voice "Kajal" in Mumbai; else set `PollyRegion`.
-- New Function URLs sometimes return 403 until both `lambda:InvokeFunctionUrl` and `lambda:InvokeFunction` permissions exist.
-- Tighten CORS in `template.yaml` to your site URL.
+    sam build
+    sam deploy --guided
+Parameters: `AlertFrom` (SES-verified sender), `FactCheckKey`, `SafeBrowsingKey` (optional), `GroqApiKey` (optional fallback), `PollyRegion` (if Polly has no Hindi voice in the stack region), `ModelId` / `EscalationModelId`.
 
-## Needs a human
-- `backend/data/allowlist.json` is a DRAFT. Verify every domain.
-- `backend/app/actions.py` helplines and Hindi wording: check against official sources and listen once.
-- Evaluation: `python3 eval/run_eval.py eval/testset.sample.jsonl --api <ApiUrl>`. The sample has 12 invented items only; write the real 120-item set yourself (60/60, 60 held out, frozen before tuning). Report the red false-positive rate first.
+Then:
+1. Put the `ApiUrl` output in `frontend/config.js` (a trailing slash is fine).
+2. Set `AllowOrigins` in `template.yaml` to your Amplify URL and redeploy.
+3. Upload `frontend/` to Amplify (Deploy without Git).
+4. Optional demo notes: `NOTES_TABLE=<table> AWS_REGION=<region> python3 scripts/seed_notes.py` (invented, badge "Demo data").
+
+## Known limits
+- Allow-list, helplines and Hindi texts are hand-written drafts; a person must verify them.
+- Screenshots and voice notes are read by AI and can be misread. Transcribe accuracy on real Hindi/Hinglish voice notes is untested.
+- The AI-picture check is a hint, not a detector.
+- A "family" is a pairing code anyone can create, so community ratings can be gamed. The family-alert email address is not verified by us; SES sandbox limits who can receive mail.
+- Link expansion resolves hostnames before connecting, so a DNS-rebinding attacker could in theory get past the public-address check. Acceptable for a demo, not for production.
+- No rate limiting on the public Function URL.
+
+## Evaluation
+    python3 eval/run_eval.py eval/testset.sample.jsonl --api <ApiUrl>
+`testset.sample.jsonl` is 20 invented items, a smoke test only. The real set (60 scam / 60 genuine, at least 25 hard genuine, half held out and frozen before tuning) must be written by hand. Report the false-alarm rate on genuine messages first. With 0 errors in 60, the 95% upper bound is still about 5%.
 
 ## Hackathon rules
-- Run `git init` and commit yourself during the event dates; history should show work done in the event.
-- Never commit keys. Use no real people's messages or data in samples or the video.
-- List AI tools in the writeup: this code was written with Claude (Anthropic) as a coding assistant.
+Never commit keys or real people's messages. `.venv/`, `.aws-sam/` and `samconfig.toml` are git-ignored. Commit history should show work done during the event dates.

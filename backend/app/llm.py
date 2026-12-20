@@ -97,7 +97,7 @@ def _groq_analyse(prompt: str):
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
         data = json.loads(resp.read().decode("utf-8"))
-    usage = data.get("usage", {})
+    usage = {**data.get("usage", {}), "provider": "groq"}
     msg = (data.get("choices") or [{}])[0].get("message") or {}
     for call in msg.get("tool_calls") or []:
         fn = call.get("function") or {}
@@ -116,6 +116,8 @@ def validate(out) -> bool:
         for t in out["tactics"]:
             if not isinstance(t, dict) or not isinstance(t.get("quote"), str) or not isinstance(t.get("type"), str):
                 return False
+        if not isinstance(out.get("message_text", ""), str):
+            return False
         return isinstance(out["scam_family"], str)
     except KeyError:
         return False
@@ -150,7 +152,7 @@ class BedrockLLM:
                     "toolChoice": {"tool": {"name": TOOL_NAME}},
                 },
             )
-            usage = resp.get("usage", {})
+            usage = {**resp.get("usage", {}), "provider": "bedrock"}
             for block in resp["output"]["message"]["content"]:
                 if "toolUse" in block:
                     return block["toolUse"]["input"], usage
