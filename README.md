@@ -75,6 +75,3 @@ Then:
 ## Evaluation
     python3 eval/run_eval.py eval/testset.sample.jsonl --api <ApiUrl>
 `testset.sample.jsonl` is 20 invented items, a smoke test only. The real set (60 scam / 60 genuine, at least 25 hard genuine, half held out and frozen before tuning) must be written by hand. Report the false-alarm rate on genuine messages first. With 0 errors in 60, the 95% upper bound is still about 5%.
-
-## Hackathon rules
-Never commit keys or real people's messages. `.venv/`, `.aws-sam/` and `samconfig.toml` are git-ignored. Commit history should show work done during the event dates.
