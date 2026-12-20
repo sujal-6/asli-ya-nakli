@@ -38,6 +38,18 @@
     <div id="draftbox" hidden><pre id="draft"></pre><button id="copy" class="ghost" type="button"></button></div>
     <details id="how"><summary id="howsum"></summary><div id="detail"></div></details>
   </section>
+  <section id="notes" hidden>
+    <h2 id="notesTitle"></h2>
+    <div id="noteList"></div>
+    <details id="noteAddBox"><summary id="noteAddSum"></summary>
+      <p id="needCode" class="small" hidden></p>
+      <label for="noteLabel" class="sr-only">Label</label><select id="noteLabel"></select>
+      <label for="noteText" class="sr-only">Note</label><textarea id="noteText" rows="3" maxlength="280"></textarea>
+      <label for="noteSource" class="sr-only">Source</label><input id="noteSource" class="code" style="width:100%;letter-spacing:0" inputmode="url">
+      <div class="row"><button id="noteSave" class="primary" type="button"></button></div>
+      <p id="noteMsg" class="small"></p>
+    </details>
+  </section>
   <p id="foot" class="foot"></p>
 </main>
 <script type="module" src="app.js"></script>

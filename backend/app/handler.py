@@ -3,7 +3,7 @@ import json
 
 import base64
 
-from . import complaint, config, factcheck, family, imagecheck, llm, pipeline, speech
+from . import complaint, config, factcheck, family, imagecheck, llm, notes, pipeline, speech
 
 _llm = None
 
@@ -24,6 +24,17 @@ def lambda_handler(event, context=None):
         except Exception:
             code = None
         return _resp(200, {"code": code}) if code else _resp(400, {"error": "could_not_pair"})
+    if method == "POST" and "/notes/" in path:
+        try:
+            body = json.loads(event.get("body") or "{}")
+            if not isinstance(body, dict):
+                raise ValueError
+            code, payload = notes.handle(path, body, notes.get_store())
+            return _resp(code, payload)
+        except ValueError:
+            return _resp(400, {"error": "bad_request"})
+        except Exception:
+            return _resp(500, {"error": "notes_error"})
     if method == "POST" and path.endswith("/factcheck"):
         try:
             body = json.loads(event.get("body") or "{}")

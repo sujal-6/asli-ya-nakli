@@ -35,3 +35,5 @@ SES_REGION = os.environ.get("SES_REGION") or BEDROCK_REGION
 # Google Fact Check Tools API key. Empty = the lookup says it is unavailable.
 FACTCHECK_KEY = os.environ.get("FACTCHECK_KEY", "")
 DAU_TIPLINE = "+91 9999025044"  # Deepfakes Analysis Unit WhatsApp tipline. Verify before the demo.
+
+NOTES_TABLE = os.environ.get("NOTES_TABLE", "")

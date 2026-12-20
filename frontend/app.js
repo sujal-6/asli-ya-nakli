@@ -20,6 +20,7 @@ function el(tag, text, cls) {
 function renderStatic() {
   const t = T[lang];
   if ($("extra")) $("extra").replaceChildren();
+  $("notes").hidden = true;
   $("result").hidden = true;
   document.documentElement.lang = lang;
   $("title").textContent = t.title;
@@ -116,6 +117,23 @@ function show(r, text) {
     d.append(ul);
   }
   $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (mode === "text" && text.trim().length >= 8) loadNotes({ text });
+  else if (mode === "shot" && shot && shot.hash) loadNotes({ image_hash: shot.hash });
+}
+
+// 64-bit difference hash: shrink to 9x8 grey, compare neighbours. Same picture re-sized or re-compressed gives a near hash.
+function dhash(img) {
+  const c = document.createElement("canvas");
+  c.width = 9; c.height = 8;
+  const g = c.getContext("2d");
+  g.drawImage(img, 0, 0, 9, 8);
+  const d = g.getImageData(0, 0, 9, 8).data;
+  const grey = (x, y) => { const k = (y * 9 + x) * 4; return 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]; };
+  let bits = "";
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits += grey(x, y) > grey(x + 1, y) ? "1" : "0";
+  let hex = "";
+  for (let i = 0; i < 64; i += 4) hex += parseInt(bits.slice(i, i + 4), 2).toString(16);
+  return hex;
 }
 
 function loadShot(file) {
@@ -128,8 +146,9 @@ function loadShot(file) {
       const c = document.createElement("canvas");
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const hash = dhash(img);
       URL.revokeObjectURL(url);
-      resolve({ b64: c.toDataURL("image/jpeg", 0.85).split(",")[1], type: "image/jpeg", name: file.name });
+      resolve({ b64: c.toDataURL("image/jpeg", 0.85).split(",")[1], type: "image/jpeg", name: file.name, hash });
     };
     img.onerror = () => reject(new Error("image"));
     img.src = url;
@@ -153,6 +172,7 @@ async function runFact() {
   const t = T[lang], box = extraBox();
   $("result").hidden = true;
   const r = await post("/factcheck", { text: $("msg").value, language: lang });
+  if ($("msg").value.trim().length >= 8) loadNotes({ text: $("msg").value });
   box.append(el("p", r.note, "reason"));
   if (r.status !== "found") return;
   box.append(el("p", t.sameClaim, "action"));
@@ -177,6 +197,7 @@ async function runAI() {
   $("result").hidden = true;
   if (!shot) { $("pick").focus(); return; }
   const r = await post("/imagecheck", { image_b64: shot.b64, media_type: shot.type, language: lang });
+  if (shot.hash) loadNotes({ image_hash: shot.hash });
   const band = el("div", null, "band " + r.tier);
   band.append(el("span", ICON[r.tier], "icon"), el("span", r.label));
   box.append(band, el("p", r.reason, "reason"));
@@ -246,4 +267,69 @@ $("complaint").addEventListener("click", async () => {
 });
 $("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("draft").textContent); $("copy").textContent = T[lang].copied; } catch {}
+});
+
+// ---- Notes ----
+let noteTarget = null; // { text } or { image_hash }
+
+function code() { return $("pair").value.trim(); }
+
+async function loadNotes(target) {
+  noteTarget = target;
+  const t = T[lang];
+  $("notes").hidden = false;
+  $("notesTitle").textContent = t.notesTitle;
+  $("noteAddSum").textContent = t.noteAdd;
+  $("noteText").placeholder = t.noteText;
+  $("noteSource").placeholder = t.noteSource;
+  $("noteSave").textContent = t.noteSave;
+  $("noteMsg").textContent = "";
+  const sel = $("noteLabel");
+  sel.replaceChildren();
+  for (const [k, v] of Object.entries(t.labels)) { const o = el("option", v); o.value = k; sel.append(o); }
+  sel.value = "context";
+  $("needCode").hidden = /^\d{6}$/.test(code());
+  $("needCode").textContent = t.needCode;
+  const list = $("noteList");
+  list.replaceChildren();
+  try {
+    const r = await post("/notes/lookup", { ...target, family_code: code() });
+    if (!r.notes.length) list.append(el("p", t.noNotes, "small"));
+    for (const n of r.notes) list.append(noteCard(n));
+  } catch { list.append(el("p", t.noNotes, "small")); }
+}
+
+function noteCard(n) {
+  const t = T[lang];
+  const box = el("div", null, "note");
+  const head = el("p");
+  head.append(el("span", t.labels[n.label] || n.label, "badge"));
+  if (n.kind === "seed") head.append(el("span", t.noteDemo, "badge demo"));
+  box.append(head, el("p", n.note));
+  const src = el("a", t.sourceWord); src.href = n.source_url; src.target = "_blank"; src.rel = "noopener noreferrer";
+  box.append(src);
+  if (n.pending) box.append(el("p", t.notePending, "small"));
+  if (n.kind !== "seed" && !n.mine && /^\d{6}$/.test(code())) {
+    const row = el("div", null, "row tight");
+    for (const [val, label] of [[true, t.noteHelpful], [false, t.noteNot]]) {
+      const b = el("button", label, "ghost"); b.type = "button";
+      b.setAttribute("aria-pressed", String(n.my_rating === val));
+      b.addEventListener("click", async () => {
+        try { await post("/notes/rate", { fp: n.fp, id: n.id, helpful: val, family_code: code() }); loadNotes(noteTarget); } catch {}
+      });
+      row.append(b);
+    }
+    box.append(row);
+  }
+  return box;
+}
+
+$("noteSave").addEventListener("click", async () => {
+  const t = T[lang];
+  try {
+    await post("/notes/add", { ...noteTarget, family_code: code(), label: $("noteLabel").value, note: $("noteText").value, source_url: $("noteSource").value.trim() });
+    $("noteText").value = ""; $("noteSource").value = "";
+    await loadNotes(noteTarget);
+    $("noteMsg").textContent = t.noteSaved;
+  } catch { $("noteMsg").textContent = t.noteFail; }
 });

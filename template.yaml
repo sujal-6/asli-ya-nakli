@@ -57,6 +57,7 @@ Resources:
           GROQ_MODEL_ID: !Ref GroqModelId
           ALERT_FROM: !Ref AlertFrom
           FACTCHECK_KEY: !Ref FactCheckKey
+          NOTES_TABLE: !Ref NotesTable
           PAIRS_TABLE: !Ref PairsTable
       FunctionUrlConfig:
         AuthType: NONE
@@ -78,6 +79,9 @@ Resources:
             - Effect: Allow
               Action: [dynamodb:PutItem, dynamodb:GetItem]
               Resource: !GetAtt PairsTable.Arn
+            - Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:GetItem, dynamodb:Query, dynamodb:Scan]
+              Resource: !GetAtt NotesTable.Arn
 
   PairsTable:
     Type: AWS::DynamoDB::Table
@@ -86,6 +90,17 @@ Resources:
       AttributeDefinitions: [{AttributeName: code, AttributeType: S}]
       KeySchema: [{AttributeName: code, KeyType: HASH}]
       TimeToLiveSpecification: {AttributeName: ttl, Enabled: true}
+
+  NotesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: fp, AttributeType: S}
+        - {AttributeName: id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: fp, KeyType: HASH}
+        - {AttributeName: id, KeyType: RANGE}
 
   UploadsBucket:
     Type: AWS::S3::Bucket

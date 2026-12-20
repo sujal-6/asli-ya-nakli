@@ -2,7 +2,9 @@
 
 A parent pastes a suspicious message. They get a verdict (Likely scam / Looks risky, verify first / Cannot tell / No red flags found), one safe action, and a spoken version in Hindi or English. It never says "safe" or "genuine".
 
-**Status: Day 3 (partial).** Also built: "Is this forward true?" (Google Fact Check Tools API, needs `FactCheckKey`; shows the fact-checkers' own rating and asks if it is the same claim) and the AI-picture check (a hint of possible signs, never a verdict; hands off to the Deepfakes Analysis Unit tipline, number to be verified). Community notes and voice notes are not built yet.
+**Status: Day 3.** Community notes are built (family notes show at once; others after 3 ratings from 2+ families at 70% helpful; source link required; demo seed notes carry a badge; run `scripts/seed_notes.py` after deploy). Known limit: a 'family' is a pairing code anyone can create, so it is easy to game. Not built yet: voice notes.
+
+**Earlier:** Also built: "Is this forward true?" (Google Fact Check Tools API, needs `FactCheckKey`; shows the fact-checkers' own rating and asks if it is the same claim) and the AI-picture check (a hint of possible signs, never a verdict; hands off to the Deepfakes Analysis Unit tipline, number to be verified). Community notes and voice notes are not built yet.
 
 **Day 2.** Text and screenshot checks, complaint draft, and family alerts (SES + DynamoDB pairing) are built. Voice notes, fact-check, AI-image check and community notes are next.
 

@@ -13,6 +13,10 @@ export const T = {
     familySent: "Your family member was alerted.",
     sameClaim: "Is this the same claim as yours?", yes: "Yes, same", no: "No, different", rating: "Their rating", read: "Read it", noSame: "Then this fact-check does not apply. Ask a family member.",
     handoffTitle: "Next step", signsTitle: "What I noticed",
+    notesTitle: "Notes from families", noteDemo: "Demo data", notePending: "Waiting for ratings. Only your family sees this.", noteHelpful: "Helpful", noteNot: "Not helpful",
+    noteAdd: "Add a note", noteText: "Your note (5 to 280 characters)", noteSource: "Source link, starting with https://", noteSave: "Save note",
+    needCode: "Enter a family code above to add or rate notes.", noNotes: "No notes yet for this one.", noteSaved: "Saved. Only your family sees it until others rate it.", noteFail: "Could not save. Check the note and the link.",
+    labels: { made_with_ai: "Made with AI", generated_picture: "AI-generated picture", ai_not_correct: "Not correct", context: "Extra context" }, ratedBy: "ratings", sourceWord: "Source",
   },
   hi: {
     title: "असली या नकली", sub: "जो संदेश ठीक न लगे, यहाँ चिपकाइए। हम बताएँगे कि क्या करना है।",
@@ -28,6 +32,11 @@ export const T = {
     familySent: "आपके परिवार के सदस्य को सूचना भेज दी गई।",
     sameClaim: "क्या यह आपके दावे जैसा ही है?", yes: "हाँ, वही है", no: "नहीं, अलग है", rating: "उनकी रेटिंग", read: "पढ़िए", noSame: "तो यह फ़ैक्ट-चेक यहाँ लागू नहीं होता। परिवार से पूछिए।",
     handoffTitle: "अगला क़दम", signsTitle: "मुझे क्या दिखा",
+    notesTitle: "परिवारों के नोट", noteDemo: "डेमो डेटा", notePending: "रेटिंग का इंतज़ार है। अभी सिर्फ़ आपका परिवार यह देखता है।", noteHelpful: "काम का", noteNot: "काम का नहीं",
+    noteAdd: "नोट जोड़िए", noteText: "आपका नोट (5 से 280 अक्षर)", noteSource: "स्रोत लिंक, https:// से शुरू", noteSave: "नोट सहेजिए",
+    needCode: "नोट जोड़ने या रेटिंग देने के लिए ऊपर परिवार कोड डालिए।", noNotes: "इसके लिए अभी कोई नोट नहीं है।", noteSaved: "सहेज लिया। दूसरों की रेटिंग मिलने तक सिर्फ़ आपका परिवार देखेगा।", noteFail: "सहेज नहीं पाए। नोट और लिंक देख लीजिए।",
+    labels: { made_with_ai: "AI से बना", generated_picture: "AI से बनी तस्वीर", ai_not_correct: "सही नहीं है", context: "अतिरिक्त जानकारी" }, ratedBy: "रेटिंग", sourceWord: "स्रोत",
+
   },
 };
 export const ICON = { red: "✖", amber: "!", grey: "?", blue: "i" };
