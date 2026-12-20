@@ -84,6 +84,18 @@ FAMILY_ACTIONS = {
         "en": "Do not pay or share details to claim a prize. A true prize never asks for money first.",
         "hi": "इनाम पाने के लिए पैसे न दें और अपनी जानकारी साझा न करें। सच्चा इनाम पाने के लिए पहले पैसे नहीं माँगे जाते।",
     },
+    "invitation_apk": {
+        "en": "Do not open or install this file. A real invitation never needs an app to view it. Call the person on their old number and ask. If you already installed it, switch off mobile data and call 1930.",
+        "hi": "इस फ़ाइल को न खोलें और न इंस्टॉल करें। असली निमंत्रण देखने के लिए कोई ऐप नहीं लगता। उस व्यक्ति को उसके पुराने नंबर पर फ़ोन करके पूछिए। अगर इंस्टॉल कर लिया हो, तो मोबाइल डेटा बंद करें और 1930 पर फ़ोन करें।",
+    },
+    "festive_pass_or_charity": {
+        "en": "Do not pay or click. Confirm any party, event pass, gift or charity appeal with the organiser on a number you already have. Never pay a fee to receive a prize or a pass.",
+        "hi": "पैसे न दें और लिंक पर क्लिक न करें। पार्टी, पास, उपहार या दान की अपील की पुष्टि आयोजक से अपने पहले से सेव किए नंबर पर कीजिए। इनाम या पास पाने के लिए कभी पैसे न दें।",
+    },
+    "appointment_booking_number": {
+        "en": "Do not call a number you found by searching, and do not install anything to book or change an appointment. Use the hospital, airline or bank's own website or app.",
+        "hi": "खोज में मिले नंबर पर फ़ोन न करें और अपॉइंटमेंट बुक या बदलने के लिए कुछ इंस्टॉल न करें। अस्पताल, एयरलाइन या बैंक की अपनी वेबसाइट या ऐप का इस्तेमाल करें।",
+    },
 }
 
 SCAM_FAMILIES = list(FAMILY_ACTIONS) + ["other_scam", "not_a_scam_pattern", "unknown"]

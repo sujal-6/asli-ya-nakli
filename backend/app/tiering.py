@@ -67,6 +67,8 @@ def assign(text: str, model_out, links: list) -> dict:
     code_hard, code_soft = _code_signals(links)
     hard += code_hard
     soft += code_soft
+    from .entities import find_apk_names
+    apk_names = find_apk_names(text)
     bad_link = any(l.get("status") in ("lookalike", "unknown", "shortener") for l in (links or []))
 
     notification = False
@@ -90,6 +92,11 @@ def assign(text: str, model_out, links: list) -> dict:
                 model_hard_verified.append(entry)
             else:
                 soft.append(entry)
+
+    if apk_names:
+        entry = {"type": "install_app_or_remote_access", "quote": apk_names[0], "source": "code"}
+        # A message that only warns about .apk files is not a scam; otherwise a named .apk file is a hard signal.
+        (soft if notification else hard).append(entry)
 
     if notification and model_hard_verified:
         # The model calls it a notification or warning but also cites a hard request: conflicting, stay in the middle.

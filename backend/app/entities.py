@@ -109,3 +109,11 @@ def extract(text: str) -> dict:
         "amounts": find_amounts(text),
         "keywords": find_keywords(text),
     }
+
+
+APK_NAME_RE = re.compile(r"[\w\-\(\)]+\.apk\b", re.IGNORECASE)
+
+
+def find_apk_names(text: str) -> list:
+    """File names like 'Wedding Card.apk' written in the message (not the bare word '.apk')."""
+    return sorted({m.group(0) for m in APK_NAME_RE.finditer(text or "")})

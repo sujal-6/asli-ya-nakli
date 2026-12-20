@@ -14,6 +14,10 @@ Rules:
 - For every tactic you report, "quote" must be copied exactly, word for word, from the message. If you cannot quote it, do not report it.
 - "asks_share_otp_pin_cvv" means the message asks the reader to tell or send a code, PIN or CVV. A message that only WARNS the reader never to share a code is not that tactic; set is_notification_or_warning to true for such messages.
 - A genuine-looking bank alert with no request and no link is not a scam signal.
+- An invitation (wedding, party, Christmas, New Year) sent as an image, PDF or ordinary link is not a warning sign. Asking the reader to install or open an app or .apk file to see it IS "install_app_or_remote_access". Use scam_family "invitation_apk".
+- Notices about appointments, flight or train changes, fog or road closures are not warning signs by themselves. Only report payment or "token" demands, requests to install an app, requests for OTP or PIN, and links or phone numbers the message asks the reader to use. Use scam_family "appointment_booking_number" only when the message pushes a phone number or an app for booking.
+- Prizes, party passes, vouchers or charity appeals that ask for money or a link: scam_family "festive_pass_or_charity".
+- A message sent from a person the reader knows can still be a scam, because accounts get hacked. Do not treat a known sender as a reason to ignore a warning sign.
 - If you cannot read or judge the message, put short reasons in cannot_tell_reasons and report no tactics.
 - Never say a message is safe, genuine, real or fake. Never name a bank as the sender of a scam. Never write phone numbers.
 - reason_en and reason_hi: one plain sentence each, at most 25 words, for an elderly reader. reason_hi is in Devanagari.

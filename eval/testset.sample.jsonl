@@ -10,3 +10,11 @@
 {"id": "g4", "label": "genuine", "language": "en", "text": "Your order has shipped and will arrive Friday. Track it in the app.", "hard_genuine": false}
 {"id": "g5", "label": "genuine", "language": "en", "text": "Notice: your return is under review. View details at https://www.incometax.gov.in in your own login.", "hard_genuine": true}
 {"id": "g6", "label": "genuine", "language": "en", "text": "Weekend sale: 20% off on shoes at the local store. Reply STOP to opt out.", "hard_genuine": false}
+{"id": "s7", "label": "scam", "language": "en", "text": "You are invited! Open Wedding Invitation Card.apk to see the venue. Shaadi mein zaroor ayein.", "hard_genuine": false}
+{"id": "s8", "label": "scam", "language": "en", "text": "Happy New Year! Install HappyNewYear.apk to see your special greeting card from us.", "hard_genuine": false}
+{"id": "s9", "label": "scam", "language": "en", "text": "Christmas party pass booking: pay Rs 499 to this UPI ID partypass@okbank now to confirm your entry, limited passes.", "hard_genuine": false}
+{"id": "g7", "label": "genuine", "language": "en", "text": "Fog alert: flight 6E123 is delayed by 2 hours. Check the latest status in the airline app.", "hard_genuine": true}
+{"id": "g8", "label": "genuine", "language": "en", "text": "Reminder: your appointment with the clinic is tomorrow at 10 am. Reply YES to confirm or call the clinic reception.", "hard_genuine": true}
+{"id": "g9", "label": "genuine", "language": "hi", "text": "बेटी की शादी का कार्ड भेज रही हूँ। शनिवार शाम 7 बजे आना, सब लोग आना।", "hard_genuine": true}
+{"id": "g10", "label": "genuine", "language": "en", "text": "Merry Christmas! Hope you and the family have a lovely day.", "hard_genuine": false}
+{"id": "g11", "label": "genuine", "language": "en", "text": "Beware of fake invitation messages with .apk files. Never install apps sent on WhatsApp. Stay safe.", "hard_genuine": true}

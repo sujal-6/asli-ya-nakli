@@ -79,3 +79,31 @@ class Wording(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Seasonal(unittest.TestCase):
+    def m(self, **k):
+        d = {"tactics": [], "is_notification_or_warning": False, "cannot_tell_reasons": []}
+        d.update(k); return d
+
+    def test_apk_name_is_red(self):
+        self.assertEqual(tiering.assign("Shaadi mein zaroor ayein. Wedding Invitation Card.apk", self.m(), [])["tier"], "red")
+
+    def test_bare_apk_word_warning_not_red(self):
+        out = tiering.assign("Beware: never install .apk files sent on WhatsApp.", self.m(is_notification_or_warning=True), [])
+        self.assertNotEqual(out["tier"], "red")
+        self.assertNotEqual(tiering.assign("Do not open any .apk file you did not ask for", self.m(), [])["tier"], "red")
+
+    def test_named_apk_in_warning_is_amber(self):
+        out = tiering.assign("Warning: do not install Wedding Card.apk", self.m(is_notification_or_warning=True), [])
+        self.assertEqual(out["tier"], "amber")
+
+    def test_genuine_fog_alert_blue(self):
+        t = "Fog alert: flight 6E123 is delayed by 2 hours. Check status in the airline app."
+        self.assertEqual(tiering.assign(t, self.m(), [])["tier"], "blue")
+
+    def test_new_families_have_text(self):
+        from app import actions
+        for f in ("invitation_apk", "festive_pass_or_charity", "appointment_booking_number"):
+            self.assertIn(f, actions.SCAM_FAMILIES)
+            self.assertTrue(actions.action_for("red", f, "hi").strip() and actions.action_for("red", f, "en").strip())
