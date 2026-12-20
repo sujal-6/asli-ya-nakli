@@ -6,7 +6,7 @@ import os
 MODEL_ID = os.environ.get("MODEL_ID", "global.anthropic.claude-haiku-4-5-20251001-v1:0")
 ESCALATION_MODEL_ID = os.environ.get("ESCALATION_MODEL_ID", "global.anthropic.claude-sonnet-4-6")
 
-BEDROCK_REGION = os.environ.get("BEDROCK_REGION") or os.environ.get("AWS_REGION", "ap-south-1")
+BEDROCK_REGION = os.environ.get("BEDROCK_REGION") or os.environ.get("AWS_REGION", "ap-southeast-2")
 # Polly's Hindi voices may not be offered in every region. Point this at another
 # region if Mumbai does not have the voice (README, check 4).
 POLLY_REGION = os.environ.get("POLLY_REGION") or BEDROCK_REGION
@@ -15,6 +15,9 @@ POLLY_ENGINE = os.environ.get("POLLY_ENGINE", "neural")
 
 # Google Safe Browsing key; empty means the check is skipped (never treated as "safe").
 SAFE_BROWSING_KEY = os.environ.get("SAFE_BROWSING_KEY", "")
+
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
+GROQ_MODEL_ID = os.environ.get("GROQ_MODEL_ID", "openai/gpt-oss-120b")
 
 MAX_INPUT_CHARS = 4000
 MIN_INPUT_CHARS = 3

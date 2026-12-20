@@ -5,3 +5,7 @@ __pycache__/
 *.pem
 samconfig.toml
 .pytest_cache/
+
+# Virtual environments
+venv/
+.venv/

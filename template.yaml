@@ -17,6 +17,15 @@ Parameters:
     Type: String
     Default: ''
     Description: Leave empty to use the stack region. Set if Polly has no Hindi voice there.
+  GroqApiKey:
+    Type: String
+    Default: ''
+    NoEcho: true
+    Description: Fallback LLM key when AWS Bedrock is unavailable.
+  GroqModelId:
+    Type: String
+    Default: openai/gpt-oss-120b
+    Description: Active Groq free-tier fallback model (e.g., openai/gpt-oss-120b or openai/gpt-oss-20b).
 
 Globals:
   Function:
@@ -36,10 +45,12 @@ Resources:
           ESCALATION_MODEL_ID: !Ref EscalationModelId
           SAFE_BROWSING_KEY: !Ref SafeBrowsingKey
           POLLY_REGION: !Ref PollyRegion
+          GROQ_API_KEY: !Ref GroqApiKey
+          GROQ_MODEL_ID: !Ref GroqModelId
       FunctionUrlConfig:
         AuthType: NONE
         Cors:
-          AllowOrigins: ['*']   # tighten to the site URL before the demo
+          AllowOrigins: ['https://asli-ya-nakli-web.amplify.app']   # tighten to the site URL before the demo
           AllowMethods: [GET, POST]
           AllowHeaders: [content-type]
       Policies:

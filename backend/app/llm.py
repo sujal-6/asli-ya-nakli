@@ -1,5 +1,7 @@
 """One Bedrock Converse call with a forced tool schema. The message is untrusted data."""
 import json
+import urllib.error
+import urllib.request
 
 from . import config
 from .tiering import ALL_TACTICS
@@ -55,6 +57,48 @@ def _bedrock():
         )
     return _client
 
+def _groq_analyse(prompt: str):
+    if not config.GROQ_API_KEY:
+        return None, {}
+    payload = {
+        "model": config.GROQ_MODEL_ID,
+        "temperature": 0,
+        "max_tokens": 700,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": prompt},
+        ],
+        "tools": [
+            {
+                "type": "function",
+                "function": {
+                    "name": TOOL_NAME,
+                    "description": "Report scam analysis for the message.",
+                    "parameters": TOOL_SCHEMA,
+                },
+            }
+        ],
+        "tool_choice": {"type": "function", "function": {"name": TOOL_NAME}},
+    }
+    req = urllib.request.Request(
+        "https://api.groq.com/openai/v1/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {config.GROQ_API_KEY}",
+            "Content-Type": "application/json",
+            "User-Agent": "asli-ya-nakli/1.0",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    usage = data.get("usage", {})
+    msg = (data.get("choices") or [{}])[0].get("message") or {}
+    for call in msg.get("tool_calls") or []:
+        fn = call.get("function") or {}
+        if fn.get("name") == TOOL_NAME:
+            return json.loads(fn.get("arguments") or "{}"), usage
+    return None, usage
 
 def validate(out) -> bool:
     if not isinstance(out, dict):
@@ -78,18 +122,24 @@ class BedrockLLM:
     def analyse(self, text: str, links: list, model_id: str = None):
         link_note = "\n".join(f"- {l['url']} (checked by code: {l['status']})" for l in links) or "none"
         prompt = f"Links found (checked separately by code):\n{link_note}\n\n<message>\n{text}\n</message>"
-        resp = _bedrock().converse(
-            modelId=model_id or config.MODEL_ID,
-            system=[{"text": SYSTEM_PROMPT}],
-            messages=[{"role": "user", "content": [{"text": prompt}]}],
-            inferenceConfig={"maxTokens": 700, "temperature": 0},
-            toolConfig={
-                "tools": [{"toolSpec": {"name": TOOL_NAME, "inputSchema": {"json": TOOL_SCHEMA}}}],
-                "toolChoice": {"tool": {"name": TOOL_NAME}},
-            },
-        )
-        usage = resp.get("usage", {})
-        for block in resp["output"]["message"]["content"]:
-            if "toolUse" in block:
-                return block["toolUse"]["input"], usage
-        return None, usage
+        try:
+            resp = _bedrock().converse(
+                modelId=model_id or config.MODEL_ID,
+                system=[{"text": SYSTEM_PROMPT}],
+                messages=[{"role": "user", "content": [{"text": prompt}]}],
+                inferenceConfig={"maxTokens": 700, "temperature": 0},
+                toolConfig={
+                    "tools": [{"toolSpec": {"name": TOOL_NAME, "inputSchema": {"json": TOOL_SCHEMA}}}],
+                    "toolChoice": {"tool": {"name": TOOL_NAME}},
+                },
+            )
+            usage = resp.get("usage", {})
+            for block in resp["output"]["message"]["content"]:
+                if "toolUse" in block:
+                    return block["toolUse"]["input"], usage
+            return None, usage
+        except Exception as exc:
+            print(json.dumps({"event": "bedrock_fallback", "error": type(exc).__name__}))
+            if not config.GROQ_API_KEY:
+                raise
+            return _groq_analyse(prompt)
