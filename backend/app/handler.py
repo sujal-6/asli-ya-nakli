@@ -1,7 +1,9 @@
 """Lambda Function URL handler. GET /health, POST /check {text, language}."""
 import json
 
-from . import config, llm, pipeline, speech
+import base64
+
+from . import complaint, config, family, llm, pipeline, speech
 
 _llm = None
 
@@ -16,16 +18,36 @@ def lambda_handler(event, context=None):
     method, path = http.get("method", ""), http.get("path", "")
     if method == "GET" and path.endswith("/health"):
         return _resp(200, {"ok": True})
+    if method == "POST" and path.endswith("/pair"):
+        try:
+            code = family.create_pair(str(json.loads(event.get("body") or "{}").get("email", "")))
+        except Exception:
+            code = None
+        return _resp(200, {"code": code}) if code else _resp(400, {"error": "could_not_pair"})
+    if method == "POST" and path.endswith("/complaint"):
+        try:
+            body = json.loads(event.get("body") or "{}")
+            return _resp(200, {"draft": complaint.draft(body["result"], body.get("language", "en"))})
+        except (ValueError, KeyError, TypeError):
+            return _resp(400, {"error": "bad_request"})
     if method == "POST" and path.endswith("/check"):
         try:
             body = json.loads(event.get("body") or "{}")
             text = body.get("text", "")
-            if not isinstance(text, str):
+            image_b64 = body.get("image_b64")
+            if not isinstance(text, str) or (image_b64 is not None and not isinstance(image_b64, str)):
                 raise ValueError
+            image = base64.b64decode(image_b64, validate=True) if image_b64 else None
         except ValueError:
             return _resp(400, {"error": "bad_request"})
         _llm = _llm or llm.BedrockLLM()
-        result = pipeline.analyze(text, body.get("language", "en"), _llm, config.SAFE_BROWSING_KEY, speech.synthesize)
+        lang = body.get("language", "en")
+        if image:
+            result = pipeline.analyze_image(image, str(body.get("media_type", "image/jpeg")), lang, _llm,
+                                            config.SAFE_BROWSING_KEY, speech.synthesize)
+        else:
+            result = pipeline.analyze(text, lang, _llm, config.SAFE_BROWSING_KEY, speech.synthesize)
+        result["family_alerted"] = family.alert(str(body.get("pair_code", "")), result)
         m = result["meta"]
         # Log metadata only. The message text is never logged.
         print(json.dumps({"tier": result["tier"], "chars": len(text), "signals": [s["type"] for s in result["signals"]],

@@ -39,6 +39,7 @@ TOOL_SCHEMA = {
         "cannot_tell_reasons": {"type": "array", "items": {"type": "string"}},
         "reason_en": {"type": "string"},
         "reason_hi": {"type": "string"},
+        "message_text": {"type": "string", "description": "Only for screenshots: the text you can read in the image, copied exactly."},
     },
     "required": ["tactics", "is_notification_or_warning", "scam_family", "cannot_tell_reasons", "reason_en", "reason_hi"],
 }
@@ -116,17 +117,29 @@ def validate(out) -> bool:
         return False
 
 
+IMAGE_NOTE = ("The user sent a screenshot instead of text. Fill message_text with the text you can read in it, exactly as shown. "
+              "If you cannot read it, leave message_text empty and give cannot_tell_reasons.")
+
+
 class BedrockLLM:
-    """analyse(text, links, language) -> (dict | None, usage dict)."""
+    """analyse(text, links, model_id) -> (dict | None, usage dict)."""
 
     def analyse(self, text: str, links: list, model_id: str = None):
         link_note = "\n".join(f"- {l['url']} (checked by code: {l['status']})" for l in links) or "none"
         prompt = f"Links found (checked separately by code):\n{link_note}\n\n<message>\n{text}\n</message>"
+        return self._call([{"text": prompt}], model_id, fallback_text=prompt)
+
+    def analyse_image(self, image: bytes, media_type: str, model_id: str = None):
+        fmt = {"image/png": "png", "image/webp": "webp", "image/gif": "gif"}.get(media_type, "jpeg")
+        content = [{"image": {"format": fmt, "source": {"bytes": image}}}, {"text": IMAGE_NOTE}]
+        return self._call(content, model_id, fallback_text=None)
+
+    def _call(self, content, model_id, fallback_text: str | None = None):
         try:
             resp = _bedrock().converse(
                 modelId=model_id or config.MODEL_ID,
                 system=[{"text": SYSTEM_PROMPT}],
-                messages=[{"role": "user", "content": [{"text": prompt}]}],
+                messages=[{"role": "user", "content": content}],
                 inferenceConfig={"maxTokens": 700, "temperature": 0},
                 toolConfig={
                     "tools": [{"toolSpec": {"name": TOOL_NAME, "inputSchema": {"json": TOOL_SCHEMA}}}],
@@ -140,6 +153,7 @@ class BedrockLLM:
             return None, usage
         except Exception as exc:
             print(json.dumps({"event": "bedrock_fallback", "error": type(exc).__name__}))
-            if not config.GROQ_API_KEY:
+            if fallback_text is None or not config.GROQ_API_KEY:
                 raise
-            return _groq_analyse(prompt)
+            return _groq_analyse(fallback_text)
+        

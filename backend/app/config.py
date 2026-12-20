@@ -24,3 +24,10 @@ MIN_INPUT_CHARS = 3
 ENABLE_LINK_EXPANSION = os.environ.get("ENABLE_LINK_EXPANSION", "true").lower() == "true"
 LINK_TIMEOUT_SECONDS = 3
 LINK_MAX_HOPS = 3
+
+MAX_IMAGE_BYTES = 4_500_000  # Function URL request limit is 6 MB including base64 overhead
+
+# Family alerts (SES sandbox: both sender and receiver must be verified addresses).
+ALERT_FROM = os.environ.get("ALERT_FROM", "")
+PAIRS_TABLE = os.environ.get("PAIRS_TABLE", "")
+SES_REGION = os.environ.get("SES_REGION") or BEDROCK_REGION

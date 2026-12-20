@@ -2,7 +2,9 @@
 
 A parent pastes a suspicious message. They get a verdict (Likely scam / Looks risky, verify first / Cannot tell / No red flags found), one safe action, and a spoken version in Hindi or English. It never says "safe" or "genuine".
 
-**Status: Day 1.** Text check works end to end in code. Screenshots, voice notes, family alerts, fact-check, AI-image check and community notes are later days (see the blueprint).
+**Status: Day 2.** Text and screenshot checks, complaint draft, and family alerts (SES + DynamoDB pairing) are built. Voice notes, fact-check, AI-image check and community notes are next.
+
+Family alerts: set the `AlertFrom` parameter to an SES-verified sender, and verify each family email in SES (sandbox). The alert email carries the verdict, reason and advice, never the message text. Screenshots are read by Bedrock vision; a quote check runs against the model's own reading, so a screenshot result is labelled as AI-read.
 
 ## How it decides
 1. Code extracts links, phones, UPI IDs; checks links (allow-list, lookalike, shortener, .apk, optional Google Safe Browsing).

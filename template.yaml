@@ -13,6 +13,10 @@ Parameters:
     Type: String
     Default: ''
     NoEcho: true
+  AlertFrom:
+    Type: String
+    Default: ''
+    Description: SES-verified sender address for family alerts. Empty turns alerts off.
   PollyRegion:
     Type: String
     Default: ''
@@ -47,6 +51,8 @@ Resources:
           POLLY_REGION: !Ref PollyRegion
           GROQ_API_KEY: !Ref GroqApiKey
           GROQ_MODEL_ID: !Ref GroqModelId
+          ALERT_FROM: !Ref AlertFrom
+          PAIRS_TABLE: !Ref PairsTable
       FunctionUrlConfig:
         AuthType: NONE
         Cors:
@@ -61,6 +67,20 @@ Resources:
             - Effect: Allow
               Action: [polly:SynthesizeSpeech]
               Resource: '*'
+            - Effect: Allow
+              Action: [ses:SendEmail]
+              Resource: '*'
+            - Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:GetItem]
+              Resource: !GetAtt PairsTable.Arn
+
+  PairsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: code, AttributeType: S}]
+      KeySchema: [{AttributeName: code, KeyType: HASH}]
+      TimeToLiveSpecification: {AttributeName: ttl, Enabled: true}
 
   UploadsBucket:
     Type: AWS::S3::Bucket

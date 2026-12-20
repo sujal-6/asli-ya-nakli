@@ -17,11 +17,24 @@ class FakeLLM:
                 "reason_hi": "यह आपसे कोड पर कार्रवाई माँगता है।" if tactics else "कुछ ख़ास अजीब नहीं दिखा।"}, {}
 
 
+    def analyse_image(self, image, media_type, model_id=None):
+        o, u = self.analyse("share your otp now", [])
+        o["message_text"] = "share your OTP now"; o["tactics"][0]["quote"] = "share your OTP"
+        return o, u
+
+
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=os.path.join(ROOT, "frontend"), **k)
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        r = pipeline.analyze(body.get("text", ""), body.get("language", "en"), FakeLLM())
+        if self.path.endswith("/complaint"):
+            from app import complaint
+            r = {"draft": complaint.draft(body["result"], body.get("language", "en"))}
+        elif body.get("image_b64"):
+            import base64
+            r = pipeline.analyze_image(base64.b64decode(body["image_b64"]), "image/jpeg", body.get("language", "en"), FakeLLM())
+        else:
+            r = pipeline.analyze(body.get("text", ""), body.get("language", "en"), FakeLLM())
         data = json.dumps(r, ensure_ascii=False).encode()
         self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(data)
 

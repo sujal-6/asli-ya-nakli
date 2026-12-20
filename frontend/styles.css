@@ -27,3 +27,6 @@ details{margin-top:16px}summary{cursor:pointer;min-height:44px}
 .foot{font-size:18px;color:#444;margin-top:28px}
 .sr-only{position:absolute;left:-9999px}
 ul{padding-left:22px}
+.small{font-size:18px}.code{font:inherit;width:9ch;padding:8px;border:2px solid var(--line);border-radius:10px;letter-spacing:3px}
+pre{white-space:pre-wrap;font:inherit;font-size:19px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px}
+a{color:var(--blue)}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family code - Asli Ya Nakli</title><link rel="stylesheet" href="styles.css"></head>
+<body><header><h1>Family alert code</h1></header>
+<main>
+<p>Enter your email. You get a 6-digit code. Give the code to your parent; when they check a risky message, you get an email with the result (not the message itself).</p>
+<p class="small">Hackathon demo: emails only reach addresses verified in our AWS sandbox.</p>
+<label for="email" class="small">Your email</label><br>
+<input id="email" type="email" class="code" style="width:100%;letter-spacing:0">
+<div class="row"><button id="go" class="primary" type="button">Get code</button></div>
+<p id="out" class="action" hidden></p>
+<p><a href="index.html">Back</a></p>
+</main>
+<script type="module">
+import { API_URL } from "./config.js";
+const out = document.getElementById("out");
+document.getElementById("go").addEventListener("click", async () => {
+  out.hidden = false; out.textContent = "…";
+  try {
+    const r = await fetch(API_URL + "/pair", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: document.getElementById("email").value }) });
+    const j = await r.json();
+    out.textContent = j.code ? "Code: " + j.code + " (valid 7 days)" : "Could not make a code. Check the email address.";
+  } catch { out.textContent = "Could not reach the server."; }
+});
+</script></body></html>

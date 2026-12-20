@@ -4,6 +4,11 @@ import { T, ICON } from "./i18n.js";
 const $ = (id) => document.getElementById(id);
 let lang = "en";
 let audio = null;
+let mode = "text";
+let shot = null; // { b64, type, name }
+let lastResult = null;
+let lastText = "";
+const store = { get: (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
 function el(tag, text, cls) {
   const n = document.createElement(tag);
@@ -23,14 +28,24 @@ function renderStatic() {
   $("lang").textContent = t.lang;
   $("howsum").textContent = t.why;
   $("foot").textContent = t.foot;
+  $("msg").hidden = mode !== "text";
+  $("shotbox").hidden = mode !== "shot";
+  $("shothint").textContent = t.shotHint;
+  $("pick").textContent = t.pickShot;
+  $("pairlabel").textContent = t.family + " — " + t.familyHint;
+  $("familylink").textContent = t.familyLink;
+  $("complaint").textContent = t.complaint;
+  $("copy").textContent = t.copy;
   const tiles = $("tiles");
   tiles.replaceChildren();
   t.tiles.forEach((name, i) => {
     const b = el("button", name, "tile");
     b.type = "button";
     b.setAttribute("role", "tab");
-    b.setAttribute("aria-selected", i === 0 ? "true" : "false");
-    if (i > 0) { b.disabled = true; b.append(el("small", t.soon)); }
+    const key = ["text", "shot"][i];
+    b.setAttribute("aria-selected", key === mode ? "true" : "false");
+    if (!key) { b.disabled = true; b.append(el("small", t.soon)); }
+    else b.addEventListener("click", () => { mode = key; renderStatic(); });
     tiles.append(b);
   });
 }
@@ -58,6 +73,11 @@ function highlighted(text, quotes) {
 
 function show(r, text) {
   const t = T[lang];
+  lastResult = r; lastText = text;
+  $("draftbox").hidden = true;
+  $("complaint").hidden = !(r.tier === "red" || r.tier === "amber");
+  $("famsent").hidden = !r.family_alerted;
+  $("famsent").textContent = t.familySent;
   $("result").hidden = false;
   $("band").className = "band " + r.tier;
   $("icon").textContent = ICON[r.tier];
@@ -85,6 +105,7 @@ function show(r, text) {
   } else {
     d.append(el("p", t.none));
   }
+  if (r.source === "screenshot") d.append(el("p", t.shotRead));
   if (r.links.length) {
     d.append(el("p", t.links));
     const ul = el("ul");
@@ -94,15 +115,38 @@ function show(r, text) {
   $("result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function loadShot(file) {
+  // Shrink in the browser so the upload stays small (the server limit is a few MB).
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve({ b64: c.toDataURL("image/jpeg", 0.85).split(",")[1], type: "image/jpeg", name: file.name });
+    };
+    img.onerror = () => reject(new Error("image"));
+    img.src = url;
+  });
+}
+
 async function check() {
-  const text = $("msg").value;
+  const text = mode === "text" ? $("msg").value : "";
+  const payload = { text, language: lang, pair_code: $("pair").value.trim() };
+  if (mode === "shot") {
+    if (!shot) { $("pick").focus(); return; }
+    payload.image_b64 = shot.b64; payload.media_type = shot.type;
+  }
   const btn = $("check");
   btn.disabled = true;
   btn.textContent = T[lang].checking;
   try {
     const res = await fetch(API_URL + "/check", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, language: lang }),
+      body: JSON.stringify(payload),
     });
     if (!res.ok) throw new Error(String(res.status));
     show(await res.json(), text);
@@ -123,3 +167,24 @@ $("play").addEventListener("click", () => {
   else { audio.pause(); audio.currentTime = 0; $("play").textContent = "▶ " + T[lang].play; }
 });
 renderStatic();
+
+$("pair").value = store.get("pair");
+$("pair").addEventListener("input", () => store.set("pair", $("pair").value.trim()));
+$("pick").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", async () => {
+  const f = $("file").files[0];
+  if (!f) return;
+  try { shot = await loadShot(f); $("shotname").textContent = shot.name; } catch { shot = null; $("shotname").textContent = "?"; }
+});
+$("complaint").addEventListener("click", async () => {
+  try {
+    const res = await fetch(API_URL + "/complaint", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ result: lastResult, language: lang }) });
+    const j = await res.json();
+    $("draft").textContent = j.draft || "";
+    $("draftbox").hidden = false;
+  } catch {}
+});
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("draft").textContent); $("copy").textContent = T[lang].copied; } catch {}
+});

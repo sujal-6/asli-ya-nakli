@@ -8,6 +8,39 @@ def _clean(text: str) -> str:
     return (text or "").replace("\x00", "").strip()[: config.MAX_INPUT_CHARS]
 
 
+def analyze_image(image: bytes, media_type: str, language: str, llm, safe_browsing_key: str = "", speak=None) -> dict:
+    """Screenshot path: the model reads the text, then the same code checks run on what it read.
+    Quotes are verified against the model's own reading, which is weaker than verifying against
+    the user's text, so the result carries source="screenshot"."""
+    t0 = time.time()
+    lang = "hi" if language == "hi" else "en"
+    meta = {"model": None, "escalated": False, "input_tokens": 0, "output_tokens": 0}
+    if not image or len(image) > config.MAX_IMAGE_BYTES:
+        return _build("grey", lang, [], [], "unknown", None, [], meta, t0, speak)
+    model_out, text = None, ""
+    for model_id, esc in ((config.MODEL_ID, False), (config.ESCALATION_MODEL_ID, True)):
+        try:
+            out, usage = llm.analyse_image(image, media_type, model_id)
+        except Exception:
+            out, usage = None, {}
+        meta["input_tokens"] += usage.get("inputTokens", 0)
+        meta["output_tokens"] += usage.get("outputTokens", 0)
+        meta["model"], meta["escalated"] = model_id, esc
+        if llmmod.validate(out):
+            model_out, text = out, _clean(out.get("message_text", ""))
+            break
+    if model_out is None or len(text) < config.MIN_INPUT_CHARS:
+        if model_out is not None:
+            model_out = {**model_out, "tactics": [], "cannot_tell_reasons": model_out.get("cannot_tell_reasons") or ["unreadable"]}
+        link_results = []
+    else:
+        link_results = linkmod.check_links(entities.extract(text)["urls"], safe_browsing_key)
+    verdict = tiering.assign(text, model_out, link_results)
+    r = _finish(verdict, model_out, lang, link_results, meta, t0, speak)
+    r["source"] = "screenshot"
+    return r
+
+
 def analyze(text: str, language: str, llm, safe_browsing_key: str = "", speak=None) -> dict:
     """Return the result dict. Raw message text is never stored or logged here."""
     t0 = time.time()
@@ -36,6 +69,10 @@ def analyze(text: str, language: str, llm, safe_browsing_key: str = "", speak=No
             break
 
     verdict = tiering.assign(text, model_out, link_results)
+    return _finish(verdict, model_out, lang, link_results, meta, t0, speak)
+
+
+def _finish(verdict, model_out, lang, link_results, meta, t0, speak):
     family = (model_out or {}).get("scam_family", "unknown")
     reason = None
     if model_out:
