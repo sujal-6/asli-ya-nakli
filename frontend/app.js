@@ -19,6 +19,8 @@ function el(tag, text, cls) {
 
 function renderStatic() {
   const t = T[lang];
+  if ($("extra")) $("extra").replaceChildren();
+  $("result").hidden = true;
   document.documentElement.lang = lang;
   $("title").textContent = t.title;
   $("sub").textContent = t.sub;
@@ -28,8 +30,9 @@ function renderStatic() {
   $("lang").textContent = t.lang;
   $("howsum").textContent = t.why;
   $("foot").textContent = t.foot;
-  $("msg").hidden = mode !== "text";
-  $("shotbox").hidden = mode !== "shot";
+  $("msg").hidden = !(mode === "text" || mode === "fact");
+  $("shotbox").hidden = !(mode === "shot" || mode === "ai");
+  $("pair").hidden = $("pairlabel").hidden = $("familylink").hidden = mode !== "text" && mode !== "shot";
   $("shothint").textContent = t.shotHint;
   $("pick").textContent = t.pickShot;
   $("pairlabel").textContent = t.family + " — " + t.familyHint;
@@ -42,7 +45,7 @@ function renderStatic() {
     const b = el("button", name, "tile");
     b.type = "button";
     b.setAttribute("role", "tab");
-    const key = ["text", "shot"][i];
+    const key = ["text", "shot", null, "fact", "ai"][i];
     b.setAttribute("aria-selected", key === mode ? "true" : "false");
     if (!key) { b.disabled = true; b.append(el("small", t.soon)); }
     else b.addEventListener("click", () => { mode = key; renderStatic(); });
@@ -133,7 +136,63 @@ function loadShot(file) {
   });
 }
 
+function extraBox() {
+  let b = $("extra");
+  if (!b) { b = el("section"); b.id = "extra"; b.setAttribute("aria-live", "polite"); $("result").before(b); }
+  b.replaceChildren();
+  return b;
+}
+
+async function post(path, body) {
+  const res = await fetch(API_URL + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error(String(res.status));
+  return res.json();
+}
+
+async function runFact() {
+  const t = T[lang], box = extraBox();
+  $("result").hidden = true;
+  const r = await post("/factcheck", { text: $("msg").value, language: lang });
+  box.append(el("p", r.note, "reason"));
+  if (r.status !== "found") return;
+  box.append(el("p", t.sameClaim, "action"));
+  const list = el("div");
+  for (const rv of r.reviews) {
+    const card = el("div", null, "action");
+    card.append(el("p", rv.publisher + " — " + rv.title));
+    card.append(el("p", t.rating + ": " + rv.rating));
+    const a = el("a", t.read); a.href = rv.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    card.append(a);
+    list.append(card);
+  }
+  box.append(list);
+  const no = el("button", t.no, "ghost");
+  no.type = "button";
+  no.addEventListener("click", () => { list.hidden = true; box.append(el("p", t.noSame)); no.hidden = true; });
+  box.append(no);
+}
+
+async function runAI() {
+  const t = T[lang], box = extraBox();
+  $("result").hidden = true;
+  if (!shot) { $("pick").focus(); return; }
+  const r = await post("/imagecheck", { image_b64: shot.b64, media_type: shot.type, language: lang });
+  const band = el("div", null, "band " + r.tier);
+  band.append(el("span", ICON[r.tier], "icon"), el("span", r.label));
+  box.append(band, el("p", r.reason, "reason"));
+  if (r.signs.length) { box.append(el("p", t.signsTitle)); const ul = el("ul"); for (const s of r.signs) ul.append(el("li", s.note)); box.append(ul); }
+  box.append(el("p", t.handoffTitle), el("div", r.handoff, "action"));
+}
+
 async function check() {
+  if (mode === "fact" || mode === "ai") {
+    const btn = $("check");
+    btn.disabled = true; btn.textContent = T[lang].checking;
+    try { await (mode === "fact" ? runFact() : runAI()); }
+    catch { extraBox().append(el("p", T[lang].error, "reason")); }
+    finally { btn.disabled = false; btn.textContent = T[lang].check; }
+    return;
+  }
   const text = mode === "text" ? $("msg").value : "";
   const payload = { text, language: lang, pair_code: $("pair").value.trim() };
   if (mode === "shot") {
@@ -159,7 +218,7 @@ async function check() {
 }
 
 $("check").addEventListener("click", check);
-$("clear").addEventListener("click", () => { $("msg").value = ""; $("result").hidden = true; });
+$("clear").addEventListener("click", () => { $("msg").value = ""; $("result").hidden = true; extraBox(); });
 $("lang").addEventListener("click", () => { lang = lang === "en" ? "hi" : "en"; renderStatic(); $("result").hidden = true; });
 $("play").addEventListener("click", () => {
   if (!audio) return;

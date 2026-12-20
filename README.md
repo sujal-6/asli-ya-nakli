@@ -2,7 +2,9 @@
 
 A parent pastes a suspicious message. They get a verdict (Likely scam / Looks risky, verify first / Cannot tell / No red flags found), one safe action, and a spoken version in Hindi or English. It never says "safe" or "genuine".
 
-**Status: Day 2.** Text and screenshot checks, complaint draft, and family alerts (SES + DynamoDB pairing) are built. Voice notes, fact-check, AI-image check and community notes are next.
+**Status: Day 3 (partial).** Also built: "Is this forward true?" (Google Fact Check Tools API, needs `FactCheckKey`; shows the fact-checkers' own rating and asks if it is the same claim) and the AI-picture check (a hint of possible signs, never a verdict; hands off to the Deepfakes Analysis Unit tipline, number to be verified). Community notes and voice notes are not built yet.
+
+**Day 2.** Text and screenshot checks, complaint draft, and family alerts (SES + DynamoDB pairing) are built. Voice notes, fact-check, AI-image check and community notes are next.
 
 Family alerts: set the `AlertFrom` parameter to an SES-verified sender, and verify each family email in SES (sandbox). The alert email carries the verdict, reason and advice, never the message text. Screenshots are read by Bedrock vision; a quote check runs against the model's own reading, so a screenshot result is labelled as AI-read.
 

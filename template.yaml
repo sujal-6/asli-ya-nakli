@@ -17,6 +17,10 @@ Parameters:
     Type: String
     Default: ''
     Description: SES-verified sender address for family alerts. Empty turns alerts off.
+  FactCheckKey:
+    Type: String
+    Default: ''
+    NoEcho: true
   PollyRegion:
     Type: String
     Default: ''
@@ -52,6 +56,7 @@ Resources:
           GROQ_API_KEY: !Ref GroqApiKey
           GROQ_MODEL_ID: !Ref GroqModelId
           ALERT_FROM: !Ref AlertFrom
+          FACTCHECK_KEY: !Ref FactCheckKey
           PAIRS_TABLE: !Ref PairsTable
       FunctionUrlConfig:
         AuthType: NONE

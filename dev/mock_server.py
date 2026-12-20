@@ -27,7 +27,13 @@ class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=os.path.join(ROOT, "frontend"), **k)
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        if self.path.endswith("/complaint"):
+        if self.path.endswith("/factcheck"):
+            r = {"status": "found", "note": "Fact-checkers have written about a similar claim. Check it is the same claim as yours.", "query": "q",
+                 "reviews": [{"claim": "c", "publisher": "Demo Checker", "rating": "False", "title": "Demo data", "url": "https://example.org"}]}
+        elif self.path.endswith("/imagecheck"):
+            from app import imagecheck
+            r = imagecheck.run(b"x", "image/png", body.get("language", "en"), lambda *a, **k: ({"readable": True, "signs": [{"type": "hands_or_fingers", "note": "fingers look odd"}, {"type": "text_or_logos", "note": "text is garbled"}]}, {}))
+        elif self.path.endswith("/complaint"):
             from app import complaint
             r = {"draft": complaint.draft(body["result"], body.get("language", "en"))}
         elif body.get("image_b64"):

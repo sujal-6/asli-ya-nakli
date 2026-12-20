@@ -11,6 +11,8 @@ export const T = {
     pickShot: "Choose a screenshot", shotHint: "Pick a screenshot of the message from your phone.", shotRead: "Screenshot read by AI. It may misread small text.",
     complaint: "Make a complaint draft", copy: "Copy", copied: "Copied", family: "Family alert code (optional)", familyHint: "6 digits from your family member", familyLink: "Family member? Get a code",
     familySent: "Your family member was alerted.",
+    sameClaim: "Is this the same claim as yours?", yes: "Yes, same", no: "No, different", rating: "Their rating", read: "Read it", noSame: "Then this fact-check does not apply. Ask a family member.",
+    handoffTitle: "Next step", signsTitle: "What I noticed",
   },
   hi: {
     title: "असली या नकली", sub: "जो संदेश ठीक न लगे, यहाँ चिपकाइए। हम बताएँगे कि क्या करना है।",
@@ -24,6 +26,8 @@ export const T = {
     pickShot: "स्क्रीनशॉट चुनिए", shotHint: "फ़ोन से संदेश का स्क्रीनशॉट चुनिए।", shotRead: "स्क्रीनशॉट AI ने पढ़ा है। छोटे अक्षर ग़लत पढ़ सकता है।",
     complaint: "शिकायत का मसौदा बनाइए", copy: "कॉपी", copied: "कॉपी हो गया", family: "परिवार अलर्ट कोड (ज़रूरी नहीं)", familyHint: "परिवार के सदस्य से 6 अंक", familyLink: "परिवार के सदस्य? कोड लीजिए",
     familySent: "आपके परिवार के सदस्य को सूचना भेज दी गई।",
+    sameClaim: "क्या यह आपके दावे जैसा ही है?", yes: "हाँ, वही है", no: "नहीं, अलग है", rating: "उनकी रेटिंग", read: "पढ़िए", noSame: "तो यह फ़ैक्ट-चेक यहाँ लागू नहीं होता। परिवार से पूछिए।",
+    handoffTitle: "अगला क़दम", signsTitle: "मुझे क्या दिखा",
   },
 };
 export const ICON = { red: "✖", amber: "!", grey: "?", blue: "i" };

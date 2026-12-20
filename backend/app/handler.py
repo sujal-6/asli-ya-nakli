@@ -3,7 +3,7 @@ import json
 
 import base64
 
-from . import complaint, config, family, llm, pipeline, speech
+from . import complaint, config, factcheck, family, imagecheck, llm, pipeline, speech
 
 _llm = None
 
@@ -24,6 +24,19 @@ def lambda_handler(event, context=None):
         except Exception:
             code = None
         return _resp(200, {"code": code}) if code else _resp(400, {"error": "could_not_pair"})
+    if method == "POST" and path.endswith("/factcheck"):
+        try:
+            body = json.loads(event.get("body") or "{}")
+            return _resp(200, factcheck.run(str(body.get("text", "")), body.get("language", "en")))
+        except ValueError:
+            return _resp(400, {"error": "bad_request"})
+    if method == "POST" and path.endswith("/imagecheck"):
+        try:
+            body = json.loads(event.get("body") or "{}")
+            image = base64.b64decode(body.get("image_b64", ""), validate=True)
+            return _resp(200, imagecheck.run(image, str(body.get("media_type", "image/jpeg")), body.get("language", "en")))
+        except (ValueError, TypeError):
+            return _resp(400, {"error": "bad_request"})
     if method == "POST" and path.endswith("/complaint"):
         try:
             body = json.loads(event.get("body") or "{}")

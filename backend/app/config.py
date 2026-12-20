@@ -31,3 +31,7 @@ MAX_IMAGE_BYTES = 4_500_000  # Function URL request limit is 6 MB including base
 ALERT_FROM = os.environ.get("ALERT_FROM", "")
 PAIRS_TABLE = os.environ.get("PAIRS_TABLE", "")
 SES_REGION = os.environ.get("SES_REGION") or BEDROCK_REGION
+
+# Google Fact Check Tools API key. Empty = the lookup says it is unavailable.
+FACTCHECK_KEY = os.environ.get("FACTCHECK_KEY", "")
+DAU_TIPLINE = "+91 9999025044"  # Deepfakes Analysis Unit WhatsApp tipline. Verify before the demo.

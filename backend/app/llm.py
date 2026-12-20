@@ -156,4 +156,21 @@ class BedrockLLM:
             if fallback_text is None or not config.GROQ_API_KEY:
                 raise
             return _groq_analyse(fallback_text)
-        
+
+
+def structured(content, system, tool_name, schema, model_id=None):
+    """Generic forced-tool call used by the extra modes. Returns (dict | None, usage)."""
+    resp = _bedrock().converse(
+        modelId=model_id or config.MODEL_ID,
+        system=[{"text": system}],
+        messages=[{"role": "user", "content": content}],
+        inferenceConfig={"maxTokens": 500, "temperature": 0},
+        toolConfig={
+            "tools": [{"toolSpec": {"name": tool_name, "inputSchema": {"json": schema}}}],
+            "toolChoice": {"tool": {"name": tool_name}},
+        },
+    )
+    for block in resp["output"]["message"]["content"]:
+        if "toolUse" in block:
+            return block["toolUse"]["input"], resp.get("usage", {})
+    return None, resp.get("usage", {})
