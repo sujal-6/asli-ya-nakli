@@ -58,6 +58,7 @@ Resources:
           ALERT_FROM: !Ref AlertFrom
           FACTCHECK_KEY: !Ref FactCheckKey
           NOTES_TABLE: !Ref NotesTable
+          UPLOADS_BUCKET: !Ref UploadsBucket
           PAIRS_TABLE: !Ref PairsTable
       FunctionUrlConfig:
         AuthType: NONE
@@ -72,6 +73,12 @@ Resources:
               Resource: '*'
             - Effect: Allow
               Action: [polly:SynthesizeSpeech]
+              Resource: '*'
+            - Effect: Allow
+              Action: [s3:PutObject, s3:GetObject, s3:DeleteObject]
+              Resource: !Sub '${UploadsBucket.Arn}/*'
+            - Effect: Allow
+              Action: [transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob, transcribe:DeleteTranscriptionJob]
               Resource: '*'
             - Effect: Allow
               Action: [ses:SendEmail]

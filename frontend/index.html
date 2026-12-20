@@ -22,6 +22,15 @@
     <button id="pick" class="ghost" type="button"></button>
     <p id="shotname"></p>
   </div>
+  <div id="voicebox" hidden>
+    <p id="voicehint"></p>
+    <div class="row">
+      <button id="rec" class="primary" type="button"></button>
+      <button id="voicepick" class="ghost" type="button"></button>
+    </div>
+    <input id="voicefile" type="file" accept="audio/*" class="sr-only">
+    <p id="voicestatus" class="small" aria-live="polite"></p>
+  </div>
   <label for="pair" id="pairlabel" class="small"></label>
   <input id="pair" inputmode="numeric" maxlength="6" class="code"> <a id="familylink" href="family.html"></a>
   <div class="row">

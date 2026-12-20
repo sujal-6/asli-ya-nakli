@@ -8,6 +8,7 @@ let mode = "text";
 let shot = null; // { b64, type, name }
 let lastResult = null;
 let lastText = "";
+let recorder = null;
 const store = { get: (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
 function el(tag, text, cls) {
@@ -33,7 +34,12 @@ function renderStatic() {
   $("foot").textContent = t.foot;
   $("msg").hidden = !(mode === "text" || mode === "fact");
   $("shotbox").hidden = !(mode === "shot" || mode === "ai");
-  $("pair").hidden = $("pairlabel").hidden = $("familylink").hidden = mode !== "text" && mode !== "shot";
+  $("voicebox").hidden = mode !== "voice";
+  $("voicehint").textContent = t.voiceHint;
+  $("rec").textContent = recorder ? t.recStop : "● " + t.rec;
+  $("voicepick").textContent = t.voiceFile;
+  $("check").hidden = mode === "voice";
+  $("pair").hidden = $("pairlabel").hidden = $("familylink").hidden = mode === "fact" || mode === "ai";
   $("shothint").textContent = t.shotHint;
   $("pick").textContent = t.pickShot;
   $("pairlabel").textContent = t.family + " — " + t.familyHint;
@@ -46,7 +52,7 @@ function renderStatic() {
     const b = el("button", name, "tile");
     b.type = "button";
     b.setAttribute("role", "tab");
-    const key = ["text", "shot", null, "fact", "ai"][i];
+    const key = ["text", "shot", "voice", "fact", "ai"][i];
     b.setAttribute("aria-selected", key === mode ? "true" : "false");
     if (!key) { b.disabled = true; b.append(el("small", t.soon)); }
     else b.addEventListener("click", () => { mode = key; renderStatic(); });
@@ -332,4 +338,58 @@ $("noteSave").addEventListener("click", async () => {
     await loadNotes(noteTarget);
     $("noteMsg").textContent = t.noteSaved;
   } catch { $("noteMsg").textContent = t.noteFail; }
+});
+
+// ---- Voice notes ----
+async function sendVoice(blob, type) {
+  const t = T[lang], status = $("voicestatus");
+  status.textContent = t.voiceWait;
+  try {
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    const { job } = await post("/voice/start", { audio_b64: btoa(bin), media_type: type });
+    for (let n = 0; n < 40; n++) {
+      await new Promise((r) => setTimeout(r, 2000));
+      const r = await post("/voice/result", { job, language: lang, pair_code: code() });
+      if (r.status === "processing") continue;
+      if (r.status === "done") {
+        status.textContent = "";
+        mode = "voice-result";
+        show(r.result, r.result.transcript || "");
+        mode = "voice";
+        const d = $("detail");
+        d.prepend(el("p", t.heard), el("p", r.result.transcript || ""));
+        $("how").open = true;
+        return;
+      }
+      break;
+    }
+    status.textContent = t.voiceFail;
+  } catch { status.textContent = t.voiceFail; }
+}
+
+$("rec").addEventListener("click", async () => {
+  const t = T[lang];
+  if (recorder) { recorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (e) => chunks.push(e.data);
+    recorder.onstop = () => {
+      stream.getTracks().forEach((x) => x.stop());
+      const type = (recorder.mimeType || "audio/webm").split(";")[0];
+      recorder = null;
+      $("rec").textContent = "● " + T[lang].rec;
+      sendVoice(new Blob(chunks, { type }), type);
+    };
+    recorder.start();
+    $("rec").textContent = t.recStop;
+    $("voicestatus").textContent = t.recing;
+  } catch { $("voicestatus").textContent = t.micDenied; }
+});
+$("voicepick").addEventListener("click", () => $("voicefile").click());
+$("voicefile").addEventListener("change", () => {
+  const f = $("voicefile").files[0];
+  if (f) sendVoice(f, f.type || "audio/mpeg");
 });

@@ -37,3 +37,6 @@ FACTCHECK_KEY = os.environ.get("FACTCHECK_KEY", "")
 DAU_TIPLINE = "+91 9999025044"  # Deepfakes Analysis Unit WhatsApp tipline. Verify before the demo.
 
 NOTES_TABLE = os.environ.get("NOTES_TABLE", "")
+
+UPLOADS_BUCKET = os.environ.get("UPLOADS_BUCKET", "")
+MAX_AUDIO_BYTES = 1_500_000  # roughly a minute of voice-note audio

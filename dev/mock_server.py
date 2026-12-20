@@ -28,11 +28,15 @@ class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=os.path.join(ROOT, "frontend"), **k)
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        if "/notes/" in self.path:
+        if self.path.endswith("/voice/start"):
+            r = {"job": "ayn-" + "0" * 32}
+        elif self.path.endswith("/voice/result"):
+            r = {"status": "done", "result": {**pipeline.analyze("share your OTP now", body.get("language", "en"), FakeLLM()), "source": "voice", "transcript": "share your OTP now"}}
+        elif "/notes/" in self.path:
             code, payload = notes.handle(self.path, body, STORE)
             data = json.dumps(payload).encode()
             self.send_response(code); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(data); return
-        if self.path.endswith("/factcheck"):
+        elif self.path.endswith("/factcheck"):
             r = {"status": "found", "note": "Fact-checkers have written about a similar claim. Check it is the same claim as yours.", "query": "q",
                  "reviews": [{"claim": "c", "publisher": "Demo Checker", "rating": "False", "title": "Demo data", "url": "https://example.org"}]}
         elif self.path.endswith("/imagecheck"):

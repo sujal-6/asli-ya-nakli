@@ -2,7 +2,9 @@
 
 A parent pastes a suspicious message. They get a verdict (Likely scam / Looks risky, verify first / Cannot tell / No red flags found), one safe action, and a spoken version in Hindi or English. It never says "safe" or "genuine".
 
-**Status: Day 3.** Community notes are built (family notes show at once; others after 3 ratings from 2+ families at 70% helpful; source link required; demo seed notes carry a badge; run `scripts/seed_notes.py` after deploy). Known limit: a 'family' is a pairing code anyone can create, so it is easy to game. Not built yet: voice notes.
+**Status: all six modes built.** Voice notes: record or pick audio, Amazon Transcribe (auto hi-IN / en-IN), then the normal text check on the transcript; audio and the Transcribe job are deleted once read. Unverified: real Hindi/Hinglish accuracy and whether Transcribe reads the S3 object with the function's own permissions (if the job fails, check CloudWatch and the bucket permissions).
+
+**Day 3.** Community notes are built (family notes show at once; others after 3 ratings from 2+ families at 70% helpful; source link required; demo seed notes carry a badge; run `scripts/seed_notes.py` after deploy). Known limit: a 'family' is a pairing code anyone can create, so it is easy to game. Not built yet: voice notes.
 
 **Earlier:** Also built: "Is this forward true?" (Google Fact Check Tools API, needs `FactCheckKey`; shows the fact-checkers' own rating and asks if it is the same claim) and the AI-picture check (a hint of possible signs, never a verdict; hands off to the Deepfakes Analysis Unit tipline, number to be verified). Community notes and voice notes are not built yet.
 

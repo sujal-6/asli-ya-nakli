@@ -3,7 +3,7 @@ import json
 
 import base64
 
-from . import complaint, config, factcheck, family, imagecheck, llm, notes, pipeline, speech
+from . import complaint, config, factcheck, family, imagecheck, llm, notes, pipeline, speech, voice
 
 _llm = None
 
@@ -24,6 +24,33 @@ def lambda_handler(event, context=None):
         except Exception:
             code = None
         return _resp(200, {"code": code}) if code else _resp(400, {"error": "could_not_pair"})
+    if method == "POST" and path.endswith("/voice/start"):
+        try:
+            body = json.loads(event.get("body") or "{}")
+            audio = base64.b64decode(body.get("audio_b64", ""), validate=True)
+            job = voice.start(audio, str(body.get("media_type", "")))
+        except (ValueError, TypeError):
+            return _resp(400, {"error": "bad_request"})
+        except Exception:
+            return _resp(500, {"error": "voice_error"})
+        return _resp(200, {"job": job}) if job else _resp(400, {"error": "bad_audio"})
+    if method == "POST" and path.endswith("/voice/result"):
+        try:
+            body = json.loads(event.get("body") or "{}")
+            r = voice.result(str(body.get("job", "")))
+        except ValueError:
+            return _resp(400, {"error": "bad_request"})
+        except Exception:
+            return _resp(200, {"status": "failed"})
+        if r["status"] != "done":
+            return _resp(200, {"status": r["status"]})
+        _llm = _llm or llm.BedrockLLM()
+        res = pipeline.analyze(r["transcript"], body.get("language", "en"), _llm, config.SAFE_BROWSING_KEY, speech.synthesize)
+        res["source"], res["transcript"] = "voice", r["transcript"]
+        res["family_alerted"] = family.alert(str(body.get("pair_code", "")), res)
+        print(json.dumps({"tier": res["tier"], "source": "voice", "chars": len(r["transcript"]),
+                          "signals": [s["type"] for s in res["signals"]]}))
+        return _resp(200, {"status": "done", "result": res})
     if method == "POST" and "/notes/" in path:
         try:
             body = json.loads(event.get("body") or "{}")
